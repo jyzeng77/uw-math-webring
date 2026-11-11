@@ -23,9 +23,9 @@ Preview also includes the redirect middleware. `dist/client` alone is not the co
 
 ## What works
 
-- Responsive homepage and searchable directory with status filters and ordinary website links.
+- Minimal homepage with a searchable member table, status filter, and ordinary website links.
 - Lazy-loaded React Three Fiber scene: closed spline, selectable nodes, orbit/zoom controls, reset view, and keyboard-accessible member selector.
-- 3D starts off on small screens and when reduced motion is requested; it can be turned off at any time. A 2D directory stays available even if WebGL fails.
+- The 3D prototype is collapsed and unloaded by default on all devices. Opening its disclosure loads the scene; closing it unmounts the scene. The directory stays available even if WebGL fails.
 - Plain HTML embed generator with stable member IDs and copy button.
 - Temporary, uncached server redirects resolving the current registry on each request.
 - Tests for additions, removals, inactive members, wraparound, zero/one member, invalid IDs, methods, and registry integrity.
@@ -82,4 +82,4 @@ This command publishes the site; it has **not** been run. Review Cloudflare’s 
 | `tests/navigation.test.ts` | Membership and redirect regression tests |
 | `docs/architecture.md` | Stack decision, limits, extension plan |
 
-Fonts are loaded from Google Fonts, with local serif/sans fallbacks. Remove the CSS import if third-party font requests are undesirable. No image or texture downloads are required by the 3D scene.
+The page uses system fonts and minimal CSS. No external font, image, or texture downloads are required.

@@ -29,7 +29,7 @@ The JSON registry is bundled into each central deployment. Membership changes th
 
 The reference plane is y=0; alumni are placed above, undergraduates below, and graduate students near it. The placement is deterministic from structured status and IDs. A closed centripetal Catmull-Rom spline passes through all eight sample nodes. The visual order is independent of navigation order and should never be presented as an exact next/previous path. With fewer than three members the spline is omitted; nodes still render.
 
-The current prototype exposes member names via the adjacent selector and profile panel. A selected node gets a larger radius and highlight ring. Drag rotates and scroll/pinch zooms. The scene renders on demand, limits pixel ratio, lazy-loads its large bundle, and has no continuous auto-animation. The conventional directory remains available and keyboard accessible. An error boundary covers WebGL/render failures; enabling WebGL on mobile is opt-in.
+The current prototype exposes member names via the adjacent selector and profile panel. A selected node gets a larger radius and highlight ring. Drag rotates and scroll/pinch zooms. The scene renders on demand, limits pixel ratio, lazy-loads its large bundle, and has no continuous auto-animation. The conventional directory remains available and keyboard accessible. An error boundary covers WebGL/render failures; the scene is opt-in on all devices.
 
 ## Registration and verification roadmap
 
@@ -45,6 +45,10 @@ Suggested sequence:
 ## Analytics roadmap
 
 No analytics is collected. A future event can record source member, destination, direction, and coarse time at the redirect handler. Keep writes bounded and best-effort so analytics failure cannot prevent redirecting. Define consent/privacy notice, minimal retention, aggregation, bot filtering, and cost limits before rollout. Avoid raw IPs or full referrers by default. Counts measure webring navigation only, not total visits to external websites.
+
+## Layout revision
+
+The homepage now uses a compact, searchable member table inspired by the CS Webring (https://cs.uwatering.com/) and the simple search-first SE Webring (https://se-webring.xyz/). Decorative cards, display fonts, slogans, avatars, and color panels were removed. The embed and existing 3D prototype sit in collapsed disclosures.
 
 ## Known limits
 
