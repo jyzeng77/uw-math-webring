@@ -82,4 +82,6 @@ This command publishes the site; it has **not** been run. Review Cloudflare’s 
 | `tests/navigation.test.ts` | Membership and redirect regression tests |
 | `docs/architecture.md` | Stack decision, limits, extension plan |
 
-The page uses system fonts and minimal CSS. No external font, image, or texture downloads are required.
+The page includes three academic design studies, selectable in the comparison toolbar or with `?design=faculty`, `?design=seminar`, and `?design=index`. All share one registry, search/filter state, embeds, and navigation endpoints. See `docs/design-directions.md` for the branding references and rationale.
+
+Barlow Condensed is bundled locally through @fontsource; Georgia, Verdana, and monospace fallbacks use device fonts. No external font-service, image, or texture downloads are required.

@@ -7,3 +7,9 @@
 - Responsive CSS and opt-in scene behavior on all devices are implemented; no physical mobile device test performed.
 - No public deployment or live Cloudflare routing test performed.
 - Build reports a large lazy-loaded Three.js chunk, which is expected; the directory and embed UI load separately.
+
+## Academic design variations
+
+Three layouts are available through `?design=faculty`, `?design=seminar`, and `?design=index`. Reviewed all three in the preview browser. Verified combined year/status search, URL state persistence while switching layouts, no-result reset, embed selection, and successful clipboard copy. The 3D module remains collapsed and lazy-loaded. Mobile layouts use a stacked header/sidebar and horizontally scrollable roster; no physical mobile-device check performed.
+
+Reviewed the interface against Frontend Design and the local Web Design Guidelines: semantic roster tables, visible focus, input labels/names/autocomplete, a skip link, plain navigation anchors, white-background contrast with Math digital pink, tabular numeric years, and no unprompted animation. Barlow Condensed is bundled locally rather than fetched from a font service. References and design decisions are in `design-directions.md`.
