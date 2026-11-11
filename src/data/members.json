@@ -1,0 +1,13 @@
+{
+  "members": [
+    {"id":"demo-alice","name":"Alice Chen","website":"https://example.com/#alice","program":"Computational Mathematics","status":"undergraduate","graduationYear":2028,"bio":"Finding patterns in code, music, and everything between.","tags":["creative coding","music"],"sample":true,"active":true},
+    {"id":"demo-sam","name":"Sam Patel","website":"https://example.com/#sam","program":"Combinatorics & Optimization","status":"undergraduate","graduationYear":2027,"bio":"Graphs on paper. Trails on weekends.","tags":["graph theory","outdoors"],"sample":true,"active":true},
+    {"id":"demo-jules","name":"Jules Wong","website":"https://example.com/#jules","program":"Pure Mathematics","status":"graduate","graduationYear":2027,"bio":"An ongoing collection of proofs and small observations.","tags":["research","writing"],"sample":true,"active":true},
+    {"id":"demo-noor","name":"Noor Ahmed","website":"https://example.com/#noor","program":"Statistics","status":"alumni","graduationYear":2024,"bio":"Making messy data tell a clearer story.","tags":["data","design"],"sample":true,"active":true},
+    {"id":"demo-theo","name":"Theo Martin","website":"https://example.com/#theo","program":"Computer Science","status":"undergraduate","graduationYear":2029,"bio":"Building tiny tools for oddly specific problems.","tags":["open source","tools"],"sample":true,"active":true},
+    {"id":"demo-maya","name":"Maya Li","website":"https://example.com/#maya","program":"Actuarial Science","status":"alumni","graduationYear":2023,"bio":"Numbers by day, film photography on the side.","tags":["photography","finance"],"sample":true,"active":true},
+    {"id":"demo-robin","name":"Robin Park","website":"https://example.com/#robin","program":"Applied Mathematics","status":"graduate","graduationYear":2028,"bio":"Simulating little pieces of a very big world.","tags":["simulation","research"],"sample":true,"active":true},
+    {"id":"demo-eli","name":"Eli Thompson","website":"https://example.com/#eli","program":"Mathematical Studies","status":"undergraduate","graduationYear":2028,"bio":"Learning in public, one project at a time.","tags":["teaching","web"],"sample":true,"active":true}
+  ],
+  "order":["demo-alice","demo-noor","demo-sam","demo-jules","demo-theo","demo-maya","demo-robin","demo-eli"]
+}
