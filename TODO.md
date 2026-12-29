@@ -25,4 +25,4 @@ Docs we could write:
 ## Later
 
 - [ ] Support graduation terms, not just years
-- [ ] Anything under "Possible later" in decisions
+- [ ] Anything under "Possible later" in decisions, or picked from [docs/ideas.md](docs/ideas.md)

@@ -37,6 +37,7 @@ Run the tests and the build before calling anything done. For visual changes, lo
 
 ## Docs
 
-- Record decisions in `docs/decisions.md`. Don't add reasons, preferences or ideas the owner didn't give.
+- Record decisions in `docs/decisions.md`. Don't add reasons or preferences the owner didn't give.
+- Put your own suggestions in `docs/ideas.md`. Don't build one unless asked.
 - Keep `TODO.md` current.
 - If the page changes, replace `docs/screenshot.png`.

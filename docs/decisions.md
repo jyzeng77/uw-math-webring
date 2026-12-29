@@ -2,7 +2,7 @@
 
 What has been decided, how the site works now, and what is still open. Tasks are in [TODO.md](../TODO.md).
 
-Only record a reason here if the owner gave it.
+Only record a reason here if the owner gave it. Suggestions that haven't been decided go in [ideas.md](ideas.md).
 
 ## Goals
 

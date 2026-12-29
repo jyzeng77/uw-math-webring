@@ -61,5 +61,6 @@ The second command publishes the site.
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `server/` | `/next` and `/prev`, Cloudflare adapter |
 | [docs/decisions.md](docs/decisions.md) | What's decided, how it works, what's still open |
+| [docs/ideas.md](docs/ideas.md) | Suggestions, not decided |
 | [TODO.md](TODO.md) | What's left before launch |
 | [AGENTS.md](AGENTS.md) | Rules for AI coding tools |
