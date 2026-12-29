@@ -1,5 +1,5 @@
 /* One font, three weights: 600 title, 500 whatever is selected or active, 400 the rest.
-   Grey is for detail. Pink is the Math faculty's tie: only the loop, underlines and hover. */
+   Grey is for detail. Pink: only the loop, underlines and hover. */
 :root {
   color-scheme: light dark;
   --paper: light-dark(#fff, #000);

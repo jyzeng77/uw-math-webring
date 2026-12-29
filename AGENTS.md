@@ -1,8 +1,6 @@
 # Working on the Waterloo Math Webring
 
-Read [docs/decisions.md](docs/decisions.md) before changing the design, the ring order or the stack. It lists what was already tried and turned down. If you think a decision is wrong, say so and ask. Don't quietly undo it.
-
-The owner is fairly new to frontend frameworks. Explain tradeoffs in plain language.
+Read [docs/decisions.md](docs/decisions.md) before changing the design, the ring order or the stack. Ask before undoing anything listed under Decided.
 
 ## Commands
 
@@ -26,24 +24,19 @@ Run the tests and the build before calling anything done. For visual changes, lo
 
 ## Code
 
-- `src/lib/loop.ts` is the only place that decides ring order. The page and the server must both use it.
-- Keep `src/lib` and `server` free of React and browser APIs.
-- Keep it small. Ask before adding a dependency.
-- Change behaviour, change a test. Cover rings of 0, 1, 2 and many.
-- The list and links must work without the drawing.
+- `src/lib/loop.ts` is the only place that decides ring order. The page and the server both use it.
+- `src/lib` and `server` don't use React or browser APIs.
+- Members only have a graduation year for now. Waterloo has three terms and people can graduate in any of them, so don't build anything that makes adding a term harder.
 
 ## Design
 
-- One font, Jost: 600 for the title, 500 for whatever is selected or active, 400 for the rest. Grey is for details.
-- Black on white, reversed in dark mode. Pink (`#f03ca8`) only on the loop, underlines and hover.
-- The loop is the one decorative thing on the page. If something else competes with it, cut it.
-- Math notation has to do a job. No symbols as decoration.
-- No cards, rounded boxes, shadows, gradients, icons, badges or all-caps labels.
-- Only animate in response to the visitor, and respect reduced-motion settings.
-- Write short, plain sentences. A joke is welcome if it is also true.
+- Minimalist, playful but still academic, and not AI-looking.
+- Inspired by the CS Webring, not a copy of it.
+- Keep the loop clean.
+- One font: Jost.
 
 ## Docs
 
-- New or changed decision: add a dated entry to `docs/decisions.md`.
-- Finished or new task: update `TODO.md`.
-- Changed page: replace `docs/screenshot.png`.
+- Record decisions in `docs/decisions.md`. Don't add reasons, preferences or ideas the owner didn't give.
+- Keep `TODO.md` current.
+- If the page changes, replace `docs/screenshot.png`.

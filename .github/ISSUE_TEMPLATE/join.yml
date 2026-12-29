@@ -6,8 +6,6 @@ body:
     attributes:
       value: |
         **This request is public, and so is your profile once you join.** Please don't include your student number, email address or anything else private.
-
-        We'll reply here with three links to put on your site.
   - type: input
     id: name
     attributes:

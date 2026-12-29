@@ -60,6 +60,6 @@ The second command publishes the site.
 | `src/lib/loop.ts` | Loop shape and ring order |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `server/` | `/next` and `/prev`, Cloudflare adapter |
-| [docs/decisions.md](docs/decisions.md) | How it works, why, and ideas for later |
+| [docs/decisions.md](docs/decisions.md) | What's decided, how it works, what's still open |
 | [TODO.md](TODO.md) | What's left before launch |
-| [AGENTS.md](AGENTS.md) | Rules for AI coding tools, useful for people too |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding tools |
