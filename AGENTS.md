@@ -20,7 +20,7 @@ Run the tests and the build before calling anything done. For visual changes, lo
 - Cache the redirects, or redirect to an address taken from the request.
 - Put private information in `src/data/members.json`. It is sent to every visitor.
 - Add invented people without `"sample": true`.
-- Deploy, merge to `main` or make the repo public without being asked.
+- Deploy, push or merge to `main`, or make the repo public without being asked. Every push to `main` goes live.
 
 ## Code
 

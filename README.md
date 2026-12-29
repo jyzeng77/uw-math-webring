@@ -6,7 +6,7 @@ A ring of personal websites by University of Waterloo math students and alumni. 
 
 Everyone sits on the loop by graduation year, alumni above the line and students below. Each member puts three links on their site (previous, webring, next), and those links never need changing when people join or leave.
 
-**Status:** not live yet. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
+**Status:** testing on a temporary address, not launched. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
 
 ## Run it
 
@@ -27,7 +27,7 @@ Open the address it prints. The `/next` and `/prev` links work locally too.
 
 ## Add or remove a member
 
-Edit `src/data/members.json`, run `npm test`, then redeploy.
+Edit `src/data/members.json`, run `npm test`, then push to `main`.
 
 ```json
 {"id":"ada","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"sample":false,"active":true}
@@ -42,14 +42,7 @@ To get someone's links, select them on the site and use "Copy the HTML" under Jo
 
 ## Deploy
 
-Not done yet: see [TODO.md](TODO.md). The project is set up for Cloudflare Workers. A plain static host won't work, because `/next` and `/prev` need the server.
-
-```sh
-npm run build
-npx wrangler deploy
-```
-
-The second command publishes the site.
+Cloudflare Workers builds and publishes the site on every push to `main`. For now it's on a temporary `workers.dev` address. A plain static host won't work, because `/next` and `/prev` need the server.
 
 ## Find your way around
 

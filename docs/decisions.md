@@ -39,7 +39,7 @@ This describes the current build. Anything not listed under Decided is open to c
   | An unknown ID | A 404 page linking to the webring |
 
 - **Embed:** three plain HTML links.
-- **Members:** a JSON file, sent to every visitor's browser. Changes need a redeploy.
+- **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Search:** text, or an interval of years such as `[2027, 2029)`.
 - **Look:** black on white, reversed in dark mode, with pink on the loop, underlines and hover.
 - **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The loop is drawn on a 2D canvas.
@@ -47,7 +47,7 @@ This describes the current build. Anything not listed under Decided is open to c
 ## Still open
 
 - **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The site only stores a year. Supporting terms would affect the member file, the join form, where people sit on the loop, search, and when someone counts as an alum.
-- **Domain.** Everyone's links will point to it.
+- **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**
 - **Checking that someone is a Waterloo math student or alum.** Program and graduation year are self-reported.
 

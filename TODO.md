@@ -4,9 +4,10 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 
 ## Before launch
 
-- [ ] Review `knot-redesign` and merge it into `main`
+- [x] Merge `knot-redesign` into `main`
 - [ ] Choose a permanent domain, before anyone installs their links
-- [ ] Set up Cloudflare, deploy, and check `/next` and `/prev` on the real domain
+- [x] Set up Cloudflare on a temporary address
+- [ ] Move to the real domain and check `/next` and `/prev` there
 - [ ] Replace the sample members with real ones
 
 ## At launch
