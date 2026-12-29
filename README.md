@@ -1,81 +1,65 @@
 # Waterloo Math Webring
 
-A webring for University of Waterloo math students and alumni. A student project, not a university service. **Every included profile is made up and points to example.com.** There is no sign-up, login, tracking or public deployment yet.
+A ring of personal websites by University of Waterloo math students and alumni. Technically a cyclic group.
 
-## Run locally
+![The site: a pink loop crossing a line marked today, beside a list of members](docs/screenshot.png)
 
-Use Node.js 22.12+ (Node 24 recommended).
+Everyone sits on the loop by graduation year, alumni above the line and students below. Each member puts three links on their site (previous, webring, next), and those links never need changing when people join or leave.
+
+**Status:** not live yet. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
+
+## Run it
+
+You need Node.js 22.12 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the address Vite prints. The dev server also runs the real `/next/:id` and `/prev/:id` redirects.
+Open the address it prints. The `/next` and `/prev` links work locally too.
 
-```sh
-npm test
-npm run build
-npm run preview
-```
-
-`dist/client` alone is not the whole app: a plain static host will not serve the redirects.
-
-## How it works
-
-- **The loop is the ring.** `src/lib/loop.ts` places everyone by graduation year: alumni above the line marked today, students below. The site and the redirects both use it, so +1 on the page and "next" on a member's site lead to the same person.
-- **Order is computed, not stored.** It depends on graduation years, so someone's neighbours can change when people join or a class graduates (counted from July). Their links never change.
-- **Search** takes text, or an interval of years such as `[2027, 2029)`.
+| Command | What it does |
+| --- | --- |
+| `npm test` | Checks the ring, redirects, search and member file |
+| `npm run build` | Type-checks and builds the site and server |
+| `npm run preview` | Runs the built site, redirects included |
 
 ## Add or remove a member
 
-Edit `src/data/members.json`:
+Edit `src/data/members.json`, run `npm test`, then redeploy.
 
-| Field | Notes |
-| --- | --- |
-| `id` | Permanent lowercase slug. Never change or reuse it. |
-| `name`, `program` | Shown on the site. |
-| `website` | HTTPS only. |
-| `graduationYear` | Actual or expected. Graduate students use the year they expect to finish. |
-| `sample` | `true` for made-up profiles. |
-| `active` | Set to `false` when someone leaves or their site is down. |
-
-When someone leaves, **set `active` to `false` instead of deleting them**. Everyone else skips them, and links still on their site lead to the people who would be beside them. Unknown IDs get a 404 page. Then run the tests, build and redeploy.
-
-## Links for members' sites
-
-Pick a person on the site and use "Copy the HTML" under Join. The links use whatever domain the page is on, so settle on a permanent domain before handing them out.
-
-```html
-<nav aria-label="Waterloo Math Webring">
-  <a href="https://YOUR-DOMAIN/prev/MEMBER-ID">previous</a>,
-  <a href="https://YOUR-DOMAIN/">math webring</a>,
-  <a href="https://YOUR-DOMAIN/next/MEMBER-ID">next</a>
-</nav>
+```json
+{"id":"ada","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"sample":false,"active":true}
 ```
 
-## Deploying (not done yet)
+- `id` is permanent. Never change it or give it to someone else, because it's in the links on that person's site.
+- `website` must use HTTPS.
+- `graduationYear` can be the year they expect to finish.
+- When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break.
 
-`wrangler.jsonc` targets Cloudflare Workers, which serve the site and redirects from one domain. After setting up an account and domain:
+To get someone's links, select them on the site and use "Copy the HTML" under Join. Do this on the real domain, since the links use whatever address the page is on.
+
+## Deploy
+
+Not done yet: see [TODO.md](TODO.md). The project is set up for Cloudflare Workers. A plain static host won't work, because `/next` and `/prev` need the server.
 
 ```sh
 npm run build
 npx wrangler deploy
 ```
 
-This publishes the site.
+The second command publishes the site.
 
-## Project map
+## Find your way around
 
-| Path | What it does |
+| Where | What |
 | --- | --- |
 | `src/App.tsx` | The page |
-| `src/components/Ring.tsx` | Draws the loop on a canvas |
+| `src/components/Ring.tsx` | Draws the loop |
 | `src/lib/loop.ts` | Loop shape and ring order |
-| `src/lib/members.ts` | Member type and checks |
-| `src/lib/search.ts` | Text and interval search |
-| `src/data/members.json` | The members |
-| `server/navigation.ts` | `/next` and `/prev` |
-| `server/worker.ts` | Cloudflare adapter |
-| `vite.config.ts` | Redirects for local development |
-| `docs/architecture.md` | Decisions and what could come later |
+| `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
+| `server/` | `/next` and `/prev`, Cloudflare adapter |
+| [docs/decisions.md](docs/decisions.md) | How it works, why, and ideas for later |
+| [TODO.md](TODO.md) | What's left before launch |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding tools, useful for people too |
