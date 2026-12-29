@@ -1,21 +1,30 @@
 import data from '../data/members.json' with { type: 'json' };
-export type Status = 'undergraduate' | 'graduate' | 'alumni';
-export interface Member { id: string; name: string; website: string; program: string; status: Status; graduationYear?: number; bio: string; tags: string[]; sample: boolean; active: boolean }
-export interface Registry { members: Member[]; order: string[] }
+
+export interface Member {
+  /** Permanent. Never change or reuse it: people's embeds point to it. */
+  id: string;
+  name: string;
+  website: string;
+  program: string;
+  /** Actual or expected. Decides where the member sits on the loop. */
+  graduationYear: number;
+  /** Placeholder profile, not a real person. */
+  sample: boolean;
+  /** false = left the ring. Keep the record so their old links still work. */
+  active: boolean;
+}
+export interface Registry { members: Member[] }
+
 export function validateRegistry(value: Registry): Registry {
   const ids = new Set<string>();
   for (const member of value.members) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(member.id) || ids.has(member.id)) throw new Error('Member IDs must be unique stable slugs');
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(member.id) || ids.has(member.id)) throw new Error(`Member IDs must be unique lowercase slugs: ${member.id}`);
     ids.add(member.id);
     const url = new URL(member.website);
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Member websites must use HTTPS without credentials');
-    if (!['undergraduate', 'graduate', 'alumni'].includes(member.status)) throw new Error('Invalid member status');
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error(`Member websites must use HTTPS without credentials: ${member.id}`);
+    if (!Number.isInteger(member.graduationYear) || member.graduationYear < 1950 || member.graduationYear > 2100) throw new Error(`Graduation year must be a four-digit year: ${member.id}`);
   }
-  if (new Set(value.order).size !== value.order.length || value.order.some(id => !ids.has(id))) throw new Error('Order contains duplicate or unknown IDs');
-  if (value.members.some(member => member.active && !value.order.includes(member.id))) throw new Error('Every active member must be in the navigation order');
   return value;
 }
+
 export const registry = validateRegistry(data as Registry);
-export const members = registry.members.filter(member => member.active);
-export const statusLabels: Record<Status, string> = { undergraduate: 'Undergraduate', graduate: 'Graduate', alumni: 'Alumni' };
-export const statusColors: Record<Status, string> = { undergraduate: '#bf4969', graduate: '#b18336', alumni: '#477d71' };

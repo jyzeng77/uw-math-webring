@@ -1,35 +1,25 @@
 # Architecture and decisions
 
-## Repository review
+## Stack
 
-Verified repository: `jyzeng77/uw-math-webring`, private, owned by the authenticated user with admin/push access. The repository was empty when inspected. The earlier `MokshaP007/ignition-hacks` result was unrelated and has not been modified.
+React + TypeScript + Vite, with one small Cloudflare Worker for the redirects. Next.js would earn its place once login, profile editing or an approval queue are needed; the ring logic has no framework in it and could move over.
 
-## Stack choice
-
-React + TypeScript + Vite, React Three Fiber + Three.js, and one small serverless Worker. Vite handles local development and static bundling. The server component is required for real HTTP redirects: this is not a wholly static deployment.
-
-Next.js would bring an integrated server router, server rendering, and full-stack conventions. Those are useful when authentication, profile editing, application review, or SEO-rendered profiles are immediate requirements. They do not currently justify introducing its client/server component model and routing conventions solely for a directory and WebGL scene. Future authentication can use a backend beside this frontend; adopting Next.js later is also possible, but not necessary to move data to a database.
-
-React is used because this prototype has coordinated state across filters, profile selection, embeds, and a React Three Fiber scene. A static directory alone would not require React. No UI framework, global state library, or authentication dependency is included.
-
-References consulted:
-- https://vite.dev/guide/
-- https://r3f.docs.pmnd.rs/getting-started/introduction
-- https://nextjs.org/docs/app
+The loop is drawn on a 2D canvas with a short projection function. It is one line and some points, so a 3D library was not worth its download size.
 
 ## Data and navigation
 
-The registry separates stable member IDs, profiles, active state, and deterministic navigation order. Startup/build validation catches duplicate IDs, inconsistent ordering, and non-HTTPS or credential-bearing URLs. Only public profile fields belong here; do not commit private emails or ownership tokens to a frontend-bundled registry.
+Stable IDs are separate from ring order. Order is computed from graduation years by `arrange`, using member IDs to break ties, so it does not depend on the order of the file. The browser and the server run the same function. A page left open across a membership change or the July rollover can briefly disagree with the redirects; reloading fixes it.
 
-The HTTP handler accepts GET/HEAD and responds with 302 + `Cache-Control: no-store`. Permanent redirects would risk cached stale destinations after membership changes. Invalid/inactive/deleted source IDs receive a 404 and directory link. Selection and 3D loading play no role in navigation.
+Redirects are 302 with `Cache-Control: no-store`, since a cached redirect could outlive a membership change. They only ever go to websites in the registry. The registry ships to the browser, so never put private emails or verification tokens in it.
 
-The JSON registry is bundled into each central deployment. Membership changes therefore require rebuilding/redeploying the app. The endpoint contract survives database adoption: load active members and ordered IDs from storage before invoking the pure neighbor resolver. Both frontend and handler should then read the same authoritative API/storage rather than maintaining separate copies.
+Moving to a database means loading members from it in two places: the page and the redirect handler. The rest stays the same.
 
-## Visualization
+## Design
 
-The reference plane is y=0; alumni are placed above, undergraduates below, and graduate students near it. The placement is deterministic from structured status and IDs. A closed centripetal Catmull-Rom spline passes through all eight sample nodes. The visual order is independent of navigation order and should never be presented as an exact next/previous path. With fewer than three members the spline is omitted; nodes still render.
-
-The current prototype exposes member names via the adjacent selector and profile panel. A selected node gets a larger radius and highlight ring. Drag rotates and scroll/pinch zooms. The scene renders on demand, limits pixel ratio, lazy-loads its large bundle, and has no continuous auto-animation. The conventional directory remains available and keyboard accessible. An error boundary covers WebGL/render failures; the scene is opt-in on all devices.
+- One font (Jost) in three weights: 600 for the title, 500 for whatever is selected or active, 400 for the rest. Grey is for detail.
+- Pink is the Math faculty's tie. It appears only on the loop, underlines and hover.
+- Notation has to do a job: positions count from 0 mod n, intervals search years, the empty set means no results.
+- The ring faces whoever is selected. Reduced-motion settings skip the animation. The list works without the drawing.
 
 ## Registration and verification roadmap
 
@@ -46,16 +36,10 @@ Suggested sequence:
 
 No analytics is collected. A future event can record source member, destination, direction, and coarse time at the redirect handler. Keep writes bounded and best-effort so analytics failure cannot prevent redirecting. Define consent/privacy notice, minimal retention, aggregation, bot filtering, and cost limits before rollout. Avoid raw IPs or full referrers by default. Counts measure webring navigation only, not total visits to external websites.
 
-## Layout revision
-
-The homepage now uses a compact, searchable member table inspired by the CS Webring (https://cs.uwatering.com/) and the simple search-first SE Webring (https://se-webring.xyz/). Decorative cards, display fonts, slogans, avatars, and color panels were removed. The embed and existing 3D prototype sit in collapsed disclosures.
-
 ## Known limits
 
-- Fictional samples only; no verified members or university affiliation.
-- Maintainer-managed JSON, with rebuild required for updates.
-- No sign-in, registration, ownership verification, moderation UI, automated health checks, or analytics.
-- External sites may fail; no request-time availability check is attempted.
-- 3D is an exploratory prototype. Labels and richer layouts can be revised independently of navigation.
-- Large 3D bundle is isolated from the directory through lazy loading.
-- Cloudflare configuration is prepared but not publicly deployed or account-verified.
+- Made-up members only.
+- Changing members means editing JSON and redeploying.
+- No sign-up, login, ownership checks, moderation, site health checks or analytics.
+- Graduation years are self-reported.
+- The Cloudflare setup has not been deployed or tested on an account.

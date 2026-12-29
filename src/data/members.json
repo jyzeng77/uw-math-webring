@@ -1,13 +1,16 @@
 {
   "members": [
-    {"id":"demo-alice","name":"Alice Chen","website":"https://example.com/#alice","program":"Computational Mathematics","status":"undergraduate","graduationYear":2028,"bio":"Finding patterns in code, music, and everything between.","tags":["creative coding","music"],"sample":true,"active":true},
-    {"id":"demo-sam","name":"Sam Patel","website":"https://example.com/#sam","program":"Combinatorics & Optimization","status":"undergraduate","graduationYear":2027,"bio":"Graphs on paper. Trails on weekends.","tags":["graph theory","outdoors"],"sample":true,"active":true},
-    {"id":"demo-jules","name":"Jules Wong","website":"https://example.com/#jules","program":"Pure Mathematics","status":"graduate","graduationYear":2027,"bio":"An ongoing collection of proofs and small observations.","tags":["research","writing"],"sample":true,"active":true},
-    {"id":"demo-noor","name":"Noor Ahmed","website":"https://example.com/#noor","program":"Statistics","status":"alumni","graduationYear":2024,"bio":"Making messy data tell a clearer story.","tags":["data","design"],"sample":true,"active":true},
-    {"id":"demo-theo","name":"Theo Martin","website":"https://example.com/#theo","program":"Computer Science","status":"undergraduate","graduationYear":2029,"bio":"Building tiny tools for oddly specific problems.","tags":["open source","tools"],"sample":true,"active":true},
-    {"id":"demo-maya","name":"Maya Li","website":"https://example.com/#maya","program":"Actuarial Science","status":"alumni","graduationYear":2023,"bio":"Numbers by day, film photography on the side.","tags":["photography","finance"],"sample":true,"active":true},
-    {"id":"demo-robin","name":"Robin Park","website":"https://example.com/#robin","program":"Applied Mathematics","status":"graduate","graduationYear":2028,"bio":"Simulating little pieces of a very big world.","tags":["simulation","research"],"sample":true,"active":true},
-    {"id":"demo-eli","name":"Eli Thompson","website":"https://example.com/#eli","program":"Mathematical Studies","status":"undergraduate","graduationYear":2028,"bio":"Learning in public, one project at a time.","tags":["teaching","web"],"sample":true,"active":true}
-  ],
-  "order":["demo-alice","demo-noor","demo-sam","demo-jules","demo-theo","demo-maya","demo-robin","demo-eli"]
+    {"id": "demo-maya", "name": "Maya Lindqvist", "website": "https://example.com/#maya", "program": "Pure Math", "graduationYear": 2028, "sample": true, "active": true},
+    {"id": "demo-tobi", "name": "Tobi Adeyemi", "website": "https://example.com/#tobi", "program": "Statistics", "graduationYear": 2027, "sample": true, "active": true},
+    {"id": "demo-clara", "name": "Clara Voss", "website": "https://example.com/#clara", "program": "Data Science", "graduationYear": 2021, "sample": true, "active": true},
+    {"id": "demo-jun", "name": "Jun Harada", "website": "https://example.com/#jun", "program": "Applied Math", "graduationYear": 2029, "sample": true, "active": true},
+    {"id": "demo-priya", "name": "Priya Nambiar", "website": "https://example.com/#priya", "program": "Actuarial Science", "graduationYear": 2027, "sample": true, "active": true},
+    {"id": "demo-felix", "name": "Felix Oduya", "website": "https://example.com/#felix", "program": "Mathematical Finance", "graduationYear": 2019, "sample": true, "active": true},
+    {"id": "demo-hana", "name": "Hana Petrov", "website": "https://example.com/#hana", "program": "Pure Math", "graduationYear": 2030, "sample": true, "active": true},
+    {"id": "demo-leo", "name": "Leo Castellan", "website": "https://example.com/#leo", "program": "Data Science", "graduationYear": 2028, "sample": true, "active": true},
+    {"id": "demo-noor", "name": "Noor Rahimi", "website": "https://example.com/#noor", "program": "Statistics", "graduationYear": 2023, "sample": true, "active": true},
+    {"id": "demo-sam", "name": "Sam Whitlock", "website": "https://example.com/#sam", "program": "Computational Math", "graduationYear": 2027, "sample": true, "active": true},
+    {"id": "demo-ines", "name": "Ines Moreau", "website": "https://example.com/#ines", "program": "Combinatorics and Optimization", "graduationYear": 2029, "sample": true, "active": true},
+    {"id": "demo-arjun", "name": "Arjun Belle", "website": "https://example.com/#arjun", "program": "Applied Math", "graduationYear": 2016, "sample": true, "active": true}
+  ]
 }

@@ -1,17 +1,17 @@
 # Waterloo Math Webring
 
-A rough working MVP connecting the personal websites of Waterloo’s math community. Independent student project, not a university service. **All included profiles are fictional; their sites point to example.com.** No registration, authentication, tracking, or public deployment has been enabled.
+A webring for University of Waterloo math students and alumni. A student project, not a university service. **Every included profile is made up and points to example.com.** There is no sign-up, login, tracking or public deployment yet.
 
 ## Run locally
 
-Use Node.js 22.12+ (Node 24 recommended) and npm.
+Use Node.js 22.12+ (Node 24 recommended).
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the localhost URL Vite prints. This server includes real `/next/:id` and `/prev/:id` HTTP redirect endpoints, alongside the React frontend.
+Open the address Vite prints. The dev server also runs the real `/next/:id` and `/prev/:id` redirects.
 
 ```sh
 npm test
@@ -19,69 +19,63 @@ npm run build
 npm run preview
 ```
 
-Preview also includes the redirect middleware. `dist/client` alone is not the complete application: a plain static host will not serve real redirect endpoints.
+`dist/client` alone is not the whole app: a plain static host will not serve the redirects.
 
-## What works
+## How it works
 
-- Minimal homepage with a searchable member table, status filter, and ordinary website links.
-- Lazy-loaded React Three Fiber scene: closed spline, selectable nodes, orbit/zoom controls, reset view, and keyboard-accessible member selector.
-- The 3D prototype is collapsed and unloaded by default on all devices. Opening its disclosure loads the scene; closing it unmounts the scene. The directory stays available even if WebGL fails.
-- Plain HTML embed generator with stable member IDs and copy button.
-- Temporary, uncached server redirects resolving the current registry on each request.
-- Tests for additions, removals, inactive members, wraparound, zero/one member, invalid IDs, methods, and registry integrity.
+- **The loop is the ring.** `src/lib/loop.ts` places everyone by graduation year: alumni above the line marked today, students below. The site and the redirects both use it, so +1 on the page and "next" on a member's site lead to the same person.
+- **Order is computed, not stored.** It depends on graduation years, so someone's neighbours can change when people join or a class graduates (counted from July). Their links never change.
+- **Search** takes text, or an interval of years such as `[2027, 2029)`.
 
-## Add, update, or remove a member
+## Add or remove a member
 
-Edit `src/data/members.json`. Every member needs a unique permanent lowercase ID, an HTTPS website, name, program, status (`undergraduate`, `graduate`, `alumni`), optional graduation year, bio, tags, `sample`, and `active`. IDs must not be recycled. IDs must not change when names or URLs change.
+Edit `src/data/members.json`:
 
-`order` defines navigation explicitly. It must contain each active ID exactly once. The scene independently sorts profiles for positioning. Adding a member means adding their profile and ID to `order`. To pause a dead site or remove a member from navigation, set `active: false`; a later full deletion also removes their ID from `order`.
+| Field | Notes |
+| --- | --- |
+| `id` | Permanent lowercase slug. Never change or reuse it. |
+| `name`, `program` | Shown on the site. |
+| `website` | HTTPS only. |
+| `graduationYear` | Actual or expected. Graduate students use the year they expect to finish. |
+| `sample` | `true` for made-up profiles. |
+| `active` | Set to `false` when someone leaves or their site is down. |
 
-Run tests/build and redeploy the central app for a JSON update to become live. **Members never change existing embeds.** These JSON edits are a maintainer workflow, not automated self-service membership.
+When someone leaves, **set `active` to `false` instead of deleting them**. Everyone else skips them, and links still on their site lead to the people who would be beside them. Unknown IDs get a 404 page. Then run the tests, build and redeploy.
 
-Deleted, inactive, and invalid source IDs return a 404 page with a directory link. An empty ring has no valid source; a one-member ring redirects back to that member. Dead external websites cannot be detected reliably during a redirect: mark them inactive after review. No request-time URL fetching or automatic health checker is included.
+## Links for members' sites
 
-## Embed
-
-Generate HTML in the app’s embed section. Before publishing embeds, use a permanent domain you control. Example for a real stable member ID:
+Pick a person on the site and use "Copy the HTML" under Join. The links use whatever domain the page is on, so settle on a permanent domain before handing them out.
 
 ```html
 <nav aria-label="Waterloo Math Webring">
-  <a href="https://YOUR-PERMANENT-DOMAIN/prev/MEMBER-ID">← Previous</a>
-  <a href="https://YOUR-PERMANENT-DOMAIN/">Waterloo Math Webring</a>
-  <a href="https://YOUR-PERMANENT-DOMAIN/next/MEMBER-ID">Next →</a>
+  <a href="https://YOUR-DOMAIN/prev/MEMBER-ID">previous</a>,
+  <a href="https://YOUR-DOMAIN/">math webring</a>,
+  <a href="https://YOUR-DOMAIN/next/MEMBER-ID">next</a>
 </nav>
 ```
 
-No JavaScript is needed on members’ sites. Their own CSS may style the links. Keep the central domain and these endpoint paths stable.
+## Deploying (not done yet)
 
-## Deployment preparation (not deployed)
-
-The included `wrangler.jsonc` targets Cloudflare Workers with static assets, so the UI and redirects share a domain. `server/worker.ts` handles navigation first, then delegates other requests to the assets binding. The build emits a bundled Worker at `dist/server/index.js` and the website at `dist/client`.
-
-If you decide to deploy, configure your Cloudflare account and permanent domain, then use the Wrangler CLI after building:
+`wrangler.jsonc` targets Cloudflare Workers, which serve the site and redirects from one domain. After setting up an account and domain:
 
 ```sh
 npm run build
 npx wrangler deploy
 ```
 
-This command publishes the site; it has **not** been run. Review Cloudflare’s current account and routing setup first. Do not deploy only the static files. Other serverless hosts can reuse `handleNavigation` with a host-specific adapter and route configuration.
+This publishes the site.
 
 ## Project map
 
-| Path | Responsibility |
+| Path | What it does |
 | --- | --- |
-| `src/App.tsx` | Homepage, search, filters, scene selection |
-| `src/components/RingScene.tsx` | 3D geometry and camera controls |
-| `src/components/EmbedBuilder.tsx` | Plain HTML embed generator |
-| `src/data/members.json` | Initial membership registry and order |
-| `src/lib/members.ts` | Shared model, validation, status labels |
-| `server/navigation.ts` | Pure neighbor resolution and HTTP handler |
-| `server/worker.ts` | Cloudflare deployment adapter |
-| `vite.config.ts` | Local and preview redirect middleware |
-| `tests/navigation.test.ts` | Membership and redirect regression tests |
-| `docs/architecture.md` | Stack decision, limits, extension plan |
-
-The page includes three academic design studies, selectable in the comparison toolbar or with `?design=faculty`, `?design=seminar`, and `?design=index`. All share one registry, search/filter state, embeds, and navigation endpoints. See `docs/design-directions.md` for the branding references and rationale.
-
-Barlow Condensed is bundled locally through @fontsource; Georgia, Verdana, and monospace fallbacks use device fonts. No external font-service, image, or texture downloads are required.
+| `src/App.tsx` | The page |
+| `src/components/Ring.tsx` | Draws the loop on a canvas |
+| `src/lib/loop.ts` | Loop shape and ring order |
+| `src/lib/members.ts` | Member type and checks |
+| `src/lib/search.ts` | Text and interval search |
+| `src/data/members.json` | The members |
+| `server/navigation.ts` | `/next` and `/prev` |
+| `server/worker.ts` | Cloudflare adapter |
+| `vite.config.ts` | Redirects for local development |
+| `docs/architecture.md` | Decisions and what could come later |

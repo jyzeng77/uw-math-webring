@@ -1,121 +1,74 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
-import { members, statusLabels, type Status, type Member } from './lib/members';
-import EmbedBuilder from './components/EmbedBuilder';
-import '@fontsource/barlow-condensed/latin-700.css';
-const RingScene = lazy(() => import('./components/RingScene'));
-const directions = {
-  faculty: { name: 'Faculty directory', description: 'Condensed headings · wide directory' },
-  seminar: { name: 'Seminar register', description: 'Serif typography · side-by-side roster' },
-  index: { name: 'Student index', description: 'Compact type · year-first index' },
-};
-type Direction = keyof typeof directions;
-function readDirection(): Direction {
-  const value = new URLSearchParams(window.location.search).get('design');
-  return value && Object.hasOwn(directions, value) ? value as Direction : 'faculty';
-}
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <p>3D is unavailable in this browser. Use the directory above.</p> : this.props.children; }
-}
-function Website({ member }: { member: Member }) {
-  const url = new URL(member.website);
-  return <a href={member.website} target="_blank" rel="noopener noreferrer" aria-label={`${member.name}’s sample website`}>{url.host}{url.hash}</a>;
-}
-export default function App() {
-  const direction = readDirection();
-  const initial = new URLSearchParams(window.location.search);
-  const [query, setQuery] = useState(initial.get('q') ?? '');
-  const [filter, setFilter] = useState<Status | 'all'>(() => {
-    const value = initial.get('status');
-    return value && Object.hasOwn(statusLabels, value) ? value as Status : 'all';
-  });
-  const [scene, setScene] = useState(false);
-  const [selected, setSelected] = useState(members[0]?.id ?? '');
-  const [view, setView] = useState(0);
-  const member = members.find(person => person.id === selected);
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-    if (filter !== 'all') url.searchParams.set('status', filter); else url.searchParams.delete('status');
-    window.history.replaceState(null, '', url);
-  }, [query, filter]);
-  const filtered = members.filter(person =>
-    (filter === 'all' || person.status === filter) &&
-    [person.name, person.program, person.graduationYear, person.website, ...person.tags]
-      .join(' ').toLowerCase().includes(query.toLowerCase())
-  );
-  const visible = direction === 'index' ? [...filtered].sort((a,b) => (a.graduationYear ?? 0) - (b.graduationYear ?? 0) || a.name.localeCompare(b.name)) : filtered;
-  function directionUrl(value: Direction) {
-    const params = new URLSearchParams();
-    params.set('design', value);
-    if (query) params.set('q', query);
-    if (filter !== 'all') params.set('status', filter);
-    return `/?${params}`;
-  }
+import { useMemo, useState } from 'react';
+import Ring from './components/Ring';
+import { arrange, mod } from './lib/loop';
+import { registry } from './lib/members';
+import { matcher } from './lib/search';
 
-  return <div className={`study study-${direction}`}>
-    <a className="skip" href="#directory">Skip to directory</a>
-    <nav className="study-switcher" aria-label="Compare design variations">
-      <span className="study-label">Design studies</span>
-      <div>{(Object.keys(directions) as Direction[]).map(value => <a key={value} href={directionUrl(value)} aria-current={direction === value ? 'page' : undefined}>{directions[value].name}</a>)}</div>
-      <span className="study-description">{directions[direction].description}</span>
-    </nav>
-    <div className="page-shell">
-      <header className="site-header">
-        <div className="masthead"><span>Waterloo mathematics community</span><span>Student-run directory</span></div>
-        <div className="introduction">
-          <h1>{direction === 'seminar' ? <>Waterloo <br/>Math Webring</> : 'Waterloo Math Webring'}</h1>
-          <p className="intro-copy">Personal websites from Waterloo’s mathematics community.</p>
-          <nav className="site-navigation" aria-label="Page sections"><a href="#directory">Directory</a><a href="#embed-panel">Website embed</a></nav>
-          <p className="sample-note">Fictional sample profiles.<br className="sidebar-break"/> Registration is not open yet.</p>
-        </div>
-      </header>
-      <main id="directory" className="directory-main">
-        <section aria-labelledby="directory-heading">
-          <div className="directory-heading"><h2 id="directory-heading">{direction === 'seminar' ? 'Member register' : 'Member directory'}</h2><span role="status">{visible.length} sample {visible.length === 1 ? 'profile' : 'profiles'}</span></div>
-          <div className="directory-tools">
-            <div className="search-field"><label htmlFor="member-search">Search the directory</label><input id="member-search" name="q" autoComplete="off" spellCheck={false} placeholder="Name, program, year, website…" value={query} onChange={event => setQuery(event.target.value)} type="search" /></div>
-            <div className="status-field"><label htmlFor="member-status">Status</label><select id="member-status" name="status" value={filter} onChange={event => setFilter(event.target.value as Status | 'all')}>
-              <option value="all">All members</option>
-              {(Object.keys(statusLabels) as Status[]).map(status => <option key={status} value={status}>{statusLabels[status]}</option>)}
-            </select></div>
-          </div>
-          <div className="table-scroll" role="region" aria-label="Members" tabIndex={0}>
-            <table>
-              <caption className="sr-only">Sample Waterloo Math Webring members</caption>
-              <thead><tr>
-                {direction === 'index' && <th scope="col" className="year-col">Year</th>}
-                <th scope="col">Name</th>
-                {direction === 'faculty' && <><th scope="col">Program</th><th scope="col">Status</th></>}
-                {direction !== 'index' && <th scope="col" className="year-col">Year</th>}
-                <th scope="col" className="website-col">Website</th>
-              </tr></thead>
-              <tbody>{visible.map(person => <tr key={person.id}>
-                {direction === 'index' && <td className="year-col">{person.graduationYear ?? '—'}</td>}
-                <th scope="row"><span className="member-name">{person.name}</span>{direction !== 'faculty' && <span className="member-meta">{person.program} <span className="member-status">/ {statusLabels[person.status]}</span></span>}</th>
-                {direction === 'faculty' && <><td>{person.program}</td><td>{statusLabels[person.status]}</td></>}
-                {direction !== 'index' && <td className="year-col">{person.graduationYear ?? '—'}</td>}
-                <td className="website-col"><Website member={person}/></td>
-              </tr>)}</tbody>
-            </table>
-          </div>
-          {!visible.length && <p className="empty-state">No matching members. <button onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button></p>}
-        </section>
-        <div className="supplementary">
-          <details id="embed-panel"><summary>Website embed</summary><EmbedBuilder members={members} /></details>
-          <details onToggle={event => setScene(event.currentTarget.open)}>
-            <summary>3D prototype</summary>
-            {scene && <>
-              <p>Drag to rotate and scroll to zoom. Visual placement is separate from navigation order.</p>
-              <div className="scene-tools"><label htmlFor="scene-member">Member </label><select id="scene-member" value={selected} onChange={event => setSelected(event.target.value)}>{members.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select>{' '}<button onClick={() => setView(view + 1)}>Reset view</button></div>
-              <div className="scene-area"><SceneBoundary><Suspense fallback={<p>Loading 3D…</p>}><RingScene members={members} selected={selected} onSelect={setSelected} view={view} /></Suspense></SceneBoundary></div>
-              {member && <p>{member.name} · {statusLabels[member.status]} · <Website member={member}/></p>}
-            </>}
-          </details>
-        </div>
-      </main>
-      <footer><span>Independent student project.</span><span>Not affiliated with the University of Waterloo.</span></footer>
-    </div>
-  </div>;
+const loop = arrange(registry.members.filter(member => member.active));
+const { ring } = loop, n = ring.length;
+
+export default function App() {
+  const [goal, setGoal] = useState(0);
+  const [equation, setEquation] = useState(`Keep adding 1. After ${n - 1} comes 0.`);
+  const [query, setQuery] = useState('');
+  const [copied, setCopied] = useState('');
+  const matches = useMemo(() => ring.map(matcher(query)), [query]);
+
+  if (!n) return <main><section><h1>Waterloo Math Webring</h1><p className="soft">No one is in the ring yet.</p></section></main>;
+
+  const at = mod(goal, n), member = ring[at], firstName = member.name.split(' ')[0];
+  const select = (next: number, text: string) => { setGoal(next); setEquation(text); setCopied(''); };
+  const step = (by: 1 | -1) => select(goal + by, `${at} ${by > 0 ? '+' : '−'} 1 ≡ ${mod(at + by, n)} (mod ${n})`);
+  const pick = (index: number) => {
+    const ahead = mod(index - at, n);
+    select(goal + (ahead > n / 2 ? ahead - n : ahead), '');
+  };
+
+  const origin = window.location.origin;
+  const links = `<nav aria-label="Waterloo Math Webring">
+  <a href="${origin}/prev/${member.id}">previous</a>,
+  <a href="${origin}/">math webring</a>,
+  <a href="${origin}/next/${member.id}">next</a>
+</nav>`;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(links); setCopied('Copied'); }
+    catch { setCopied('Select the HTML below to copy it'); }
+  };
+
+  return <main>
+    <section className="figure">
+      <h1>Waterloo Math Webring</h1>
+      <p className="soft tagline">Technically a cyclic group.</p>
+      <Ring loop={loop} goal={goal} matches={matches} onPick={pick} />
+      <div className="stepper">
+        <button onClick={() => step(-1)} aria-label="Previous member">−1</button>
+        <p className="member" aria-live="polite">{member.name}<span className="soft">{member.program}, {member.graduationYear}</span></p>
+        <button onClick={() => step(1)} aria-label="Next member">+1</button>
+      </div>
+      <p className="soft equation">{equation}</p>
+      <a className="visit" href={member.website}>Visit {firstName}’s site</a>
+    </section>
+
+    <section className="people">
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find someone" aria-label="Find someone by name, program or graduation year" autoComplete="off" spellCheck={false} />
+      <ol>
+        {ring.map((person, i) => matches[i] && <li key={person.id}>
+          <button onClick={() => pick(i)} aria-current={i === at}>
+            <span className="soft">{i}</span><span className="name">{person.name}</span><span className="soft">{person.graduationYear}</span>
+          </button>
+        </li>)}
+      </ol>
+      {!matches.some(Boolean) && <p className="empty" role="status"><span aria-hidden="true">∅</span><span className="hidden">No one matches</span></p>}
+      {ring.some(person => person.sample) && <p className="soft note">Everyone here is made up.</p>}
+
+      <h2>Join</h2>
+      <p><strong>Definition.</strong> A <em>member</em> is anyone who studies or studied math at Waterloo and has a website.</p>
+      <p>Members put three links on their site. The links never need changing, even when people join or leave. These are {firstName}’s:</p>
+      <p className="embed"><a href={`/prev/${member.id}`}>previous</a>, <a href="/">math webring</a>, <a href={`/next/${member.id}`}>next</a></p>
+      <p><button className="copy" onClick={copy}>Copy the HTML</button> <span className="soft" role="status">{copied}</span></p>
+      {copied.startsWith('Select') && <pre tabIndex={0}>{links}</pre>}
+      <p className="soft note">A student project, not affiliated with the University of Waterloo.</p>
+      <p className="qed" aria-hidden="true" />
+    </section>
+  </main>;
 }
