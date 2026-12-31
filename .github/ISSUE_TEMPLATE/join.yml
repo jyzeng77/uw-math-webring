@@ -36,6 +36,17 @@ body:
       placeholder: "2028"
     validations:
       required: true
+  - type: dropdown
+    id: term
+    attributes:
+      label: Graduation term
+      description: Winter is January to April, spring is May to August, and fall is September to December.
+      options:
+        - Winter
+        - Spring
+        - Fall
+    validations:
+      required: true
   - type: checkboxes
     id: confirm
     attributes:
@@ -45,5 +56,5 @@ body:
           required: true
         - label: This is my own website, and I can add links to it.
           required: true
-        - label: I'm fine with my name, website, program and graduation year being public.
+        - label: I'm fine with my name, website, program, graduation year and term being public.
           required: true

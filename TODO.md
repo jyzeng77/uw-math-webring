@@ -9,6 +9,7 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 - [x] Set up Cloudflare on a temporary address
 - [ ] Move to the real domain, check `/next` and `/prev` there, and update the addresses in the README
 - [x] Remove the sample members
+- [ ] Turn on **Allow GitHub Actions to create and approve pull requests** under Settings > Actions > General, then try one join request from start to finish
 - [ ] Add the first real members
 
 ## At launch
@@ -25,5 +26,5 @@ Docs we could write:
 
 ## Later
 
-- [ ] Support graduation terms, not just years
+- [ ] Use graduation terms on the site, not just years
 - [ ] Anything under "Possible later" in decisions, or picked from [docs/ideas.md](docs/ideas.md)

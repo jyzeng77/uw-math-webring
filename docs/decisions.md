@@ -21,11 +21,14 @@ December 2026.
 - One font for now: Jost. Euler and Old Standard were tried and disliked.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
+- Once a request is approved, GitHub adds the person automatically.
+- A member's ID is their domain for now, an idea from the CS Webring.
+- The join form asks for graduation term as well as year.
 - The first design, a directory with three switchable styles, was replaced.
 
 ## Still open
 
-- **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The site only stores a year. Supporting terms would affect the member file, the join form, where people sit on the loop, search, and when someone counts as an alum.
+- **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the loop, search, and when someone counts as an alum.
 - **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**
 - **Checking that someone is a Waterloo math student or alum.** Program and graduation year are self-reported.
