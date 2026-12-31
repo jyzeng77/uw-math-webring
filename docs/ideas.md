@@ -4,18 +4,14 @@ Suggestions from Claude, kept for later. **None of these are decided.** If one g
 
 ## The ring
 
-- **Untangle:** the loop starts out looking knotted, and a button relaxes it into a plain circle. In topology that's an unknot. A trefoil can't do it without being cut.
 - **Random walk:** a button that hops a few steps along the ring and lands on someone's site.
-- **Terms on the loop:** split each year into three, so winter, spring and fall graduates sit at slightly different heights. Each person would cross the "today" line after their own term, instead of everyone in July.
+- **Terms on the ring:** put winter, spring and fall graduates in that order within each year.
 - **Terms in search:** intervals could take terms too, such as `[W2027, F2028)`.
 
 ## The look
 
-- **STIX for math, Jost for words:** the equation, +1 and −1, and ring positions in a serif, so a change of font means math. A mockup of this was made.
-- **Weight for hierarchy:** bold for the title, medium for whatever is selected, regular for the rest, grey for details. The site does this now.
-- **Notation with a job:** only use a symbol if it does something, like ∅ for no results.
-- **One decorative thing:** keep the loop as the only decoration on the page.
-- **A favicon and link preview image**, perhaps drawn from the loop.
+- **Notation with a job:** only use a symbol if it does something.
+- **A favicon and link preview image**, perhaps drawn from the ring.
 
 ## Joining and members
 

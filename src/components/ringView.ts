@@ -1,81 +1,130 @@
-import type { Loop } from '../lib/loop.ts';
-import { drawRing, readTheme, type Point } from './drawRing.ts';
+import { createLens, isCrowded, wrap, type Lens } from '../lib/lens.ts';
+import { mod, TAU } from '../lib/loop.ts';
+import type { Member } from '../lib/members.ts';
+import {
+  describePeople,
+  drawRing,
+  OVERHANG,
+  readTheme,
+  ringSize,
+  UNITS,
+  type Person,
+  type Theme,
+} from './drawRing.ts';
 
-/** What the page tells the loop to show. */
+/** What the page tells the ring to show. */
 export interface RingState {
-  loop: Loop;
-  /** Where the marker is heading, counted in steps. It may run past the ends. */
-  goal: number;
-  /** Points that do not match the search are faded. */
+  /** Everyone, in the order they go around the ring. It never changes. */
+  ring: Member[];
+  /** Whoever doesn't match the search is faded. */
   matches: boolean[];
+  /** Index in `ring` of whoever is picked. */
+  selected: number;
   onPick(index: number): void;
 }
 
 export interface RingView {
-  /** Shows new state, moving the marker if the goal changed. */
   update(state: RingState): void;
-  /** Undoes any dragging, so the marker faces the viewer again. */
-  faceFront(): void;
+  /** Moves the magnifier to someone. */
+  goTo(index: number): void;
   destroy(): void;
 }
 
-/** How far the marker sits to one side when the loop is at rest, in radians. */
-const REST_TURN = 0.35;
-/** Radians the loop turns for each pixel dragged. */
-const TURN_PER_PIXEL = 0.009;
-/** Pixels the pointer can wander and still count as a click. */
-const CLICK_SLOP = 6;
-/** How close a click must be to a point to pick it, in pixels. */
-const PICK_DISTANCE = 26;
-/** Time constant of the easing. Larger is slower. */
-const EASE_MS = 170;
-/** Longest time one frame can account for, so the loop doesn't jump after a pause. */
-const MAX_FRAME_MS = 50;
-/** Differences smaller than this count as having arrived. */
-const SETTLED = 0.003;
+/** Where the pointer is, measured from the middle of the ring. */
+interface Spot {
+  angle: number;
+  /** In the drawing's units. */
+  distance: number;
+  /** In pixels. */
+  pixels: number;
+}
+
+/** The magnifier fades in just inside the circles, and out again past the names. Both in units. */
+const FADE_INSIDE = 22;
+const FADE_OUTSIDE = 42;
+const NAMES_END = 95;
+/** How magnified the ring has to be before pointing at someone picks them. */
+const PICK_STRENGTH = 0.5;
+/** Pointer speeds, in pixels per millisecond. Up to the first, the ring gives way. Past the second, it doesn't. */
+const SLOW = 0.06;
+const FAST = 0.36;
+/** Dragging this far, in radians, lets go of someone held with a click. */
+const DRAG = 0.12;
+/** Pixels a finger can wander and still count as a tap. */
+const TAP = 10;
+/** Time the magnifier takes to grow and shrink. Larger is slower. */
+const GROW_MS = 45;
+/** Longest time one frame can account for, so nothing jumps after a pause. */
+const MAX_FRAME_MS = 40;
 /** Extra sharpness on very dense screens isn't worth the cost of drawing it. */
-const MAX_PIXEL_RATIO = 2.5;
+const MAX_PIXEL_RATIO = 3;
+
+/** Goes from 0 to 1 with a gentle start and end. */
+function smooth(value: number) {
+  const x = Math.max(0, Math.min(1, value));
+  return x * x * (3 - 2 * x);
+}
 
 /**
- * Brings a canvas to life: eases the marker and the loop towards where they
- * should be, and handles dragging, clicking and resizing. Only draws when
+ * Brings the ring to life. The magnifier is always centred on the pointer, and
+ * only works near the ring. Move slowly and the ring gives way underneath, so
+ * the magnified names hold still and each one is easy to land on. Move quickly
+ * and you travel around the ring at full speed.
+ *
+ * `area` is the ring's square and gets the pointer events. Only draws when
  * something changes. Returns null if the browser can't draw on a canvas.
  */
-export function createRingView(canvas: HTMLCanvasElement, initial: RingState): RingView | null {
+export function createRingView(
+  area: HTMLElement,
+  canvas: HTMLCanvasElement,
+  initial: RingState,
+): RingView | null {
   const context = canvas.getContext('2d');
   if (!context) return null;
   const ctx = context;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const darkMode = matchMedia('(prefers-color-scheme: dark)');
+  const hasMouse = matchMedia('(hover: hover)').matches;
+  const count = initial.ring.length;
+  const gap = TAU / count;
+  const crowded = isCrowded(count);
 
   let state = initial;
-  let width = 0;
-  let height = 0;
-  let onScreen = true;
+  let theme: Theme;
+  let people: Person[];
 
-  /** Where the marker is now, on its way to `state.goal`. */
-  let marker = state.goal;
-  /** How far the loop is turned now, on its way to `turnGoal`. */
-  let turn = REST_TURN;
-  let turnGoal = REST_TURN;
+  /** Kept here as well as in `state`, which only catches up after React has rendered. */
+  let selected = initial.selected;
+  /** Angle on the ring at the centre of the magnifier. */
+  let focus = selected * gap;
+  /** How far the whole ring is turned. */
+  let turn = 0;
+  /** How strong the magnifier is and will be, from 0 to 1. Without a mouse there's no pointing, so it stays on. */
+  let powerGoal = hasMouse ? 0 : 1;
+  let power = powerGoal;
+  let lens: Lens = createLens(count, focus, power);
 
   let frame = 0;
   let lastFrameTime = 0;
-  /** Where each member was last drawn, for working out what was clicked. */
-  let points: Point[] = [];
-  let drag: { startX: number; startTurn: number; moved: boolean } | null = null;
+
+  /** The mouse is near the ring, or a finger is on the magnified part. */
+  let following = false;
+  /** Someone is held with a click, so moving the mouse doesn't pick anyone else. */
+  let held = false;
+  /** The mouse button is down, or a finger is turning the ring. */
+  let pressed = false;
+  let turning = false;
+  let tapStart: { x: number; y: number } | null = null;
+  let lastAngle = 0;
+  let lastTime = 0;
+  let speed = 0;
+
+  /* Drawing */
 
   function draw() {
-    if (!width || !state.loop.ring.length) return;
-    points = drawRing(ctx, readTheme(canvas), {
-      width,
-      height,
-      loop: state.loop,
-      matches: state.matches,
-      marker,
-      turn,
-    });
+    if (!canvas.width) return;
+    drawRing(ctx, theme, { people, matches: state.matches, selected, lens, turn });
   }
 
   function requestDraw() {
@@ -84,121 +133,218 @@ export function createRingView(canvas: HTMLCanvasElement, initial: RingState): R
 
   function tick(now: number) {
     frame = 0;
-    const elapsed = Math.min(MAX_FRAME_MS, now - lastFrameTime);
+    const elapsed = Math.min(MAX_FRAME_MS, Math.max(4, now - lastFrameTime));
     lastFrameTime = now;
-    const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / EASE_MS);
-    let moving = false;
-
-    if (Math.abs(state.goal - marker) > SETTLED) {
-      marker += (state.goal - marker) * ease;
-      moving = true;
-    } else {
-      marker = state.goal;
-    }
-    if (!drag && Math.abs(turnGoal - turn) > SETTLED) {
-      turn += (turnGoal - turn) * ease;
-      moving = true;
-    }
-
+    const arrived = reducedMotion.matches || Math.abs(powerGoal - power) < 0.01;
+    power = arrived ? powerGoal : power + (powerGoal - power) * (1 - Math.exp(-elapsed / GROW_MS));
+    lens = createLens(count, focus, power);
     draw();
-    if (moving && onScreen) requestDraw();
+    if (!arrived) requestDraw();
   }
 
-  function faceFront() {
-    turnGoal = REST_TURN;
+  /** Reads the colours and font again, for when either changes. */
+  function refresh() {
+    theme = readTheme(canvas);
+    people = describePeople(ctx, theme, state.ring);
     requestDraw();
-  }
-
-  /** The member at a spot on the canvas, or undefined if there is no one near it. */
-  function memberAt(x: number, y: number): number | undefined {
-    const [nearest] = points
-      .map((point, index) => ({
-        index,
-        // Slightly prefer points on the near side of the loop.
-        distance: Math.hypot(point.x - x, point.y - y) - point.depth * 2,
-      }))
-      .sort((a, b) => a.distance - b.distance);
-    return nearest?.distance < PICK_DISTANCE ? nearest.index : undefined;
-  }
-
-  function onPointerDown(event: PointerEvent) {
-    drag = { startX: event.clientX, startTurn: turn, moved: false };
-    canvas.setPointerCapture(event.pointerId);
-  }
-
-  function onPointerMove(event: PointerEvent) {
-    if (!drag) return;
-    const distance = event.clientX - drag.startX;
-    if (Math.abs(distance) > CLICK_SLOP) drag.moved = true;
-    if (!drag.moved) return;
-    turn = turnGoal = drag.startTurn - distance * TURN_PER_PIXEL;
-    requestDraw();
-  }
-
-  function onPointerUp(event: PointerEvent) {
-    if (drag && !drag.moved) {
-      const box = canvas.getBoundingClientRect();
-      const index = memberAt(event.clientX - box.left, event.clientY - box.top);
-      if (index !== undefined) state.onPick(index);
-    }
-    drag = null;
-  }
-
-  function onPointerCancel() {
-    drag = null;
   }
 
   function resize() {
     const ratio = Math.min(devicePixelRatio || 1, MAX_PIXEL_RATIO);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = canvas.clientHeight * ratio;
+    const scale = canvas.width / (UNITS + 2 * OVERHANG);
+    ctx.setTransform(scale, 0, 0, scale, OVERHANG * scale, OVERHANG * scale);
     // Resizing clears the canvas, so draw now instead of waiting for the next frame.
     draw();
   }
 
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerup', onPointerUp);
-  canvas.addEventListener('pointercancel', onPointerCancel);
-  darkMode.addEventListener('change', requestDraw);
+  /* Pointing */
 
+  function locate(event: PointerEvent): Spot {
+    const box = area.getBoundingClientRect();
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    const pixels = Math.hypot(x, y);
+    return { angle: Math.atan2(x, -y), pixels, distance: (pixels / box.width) * UNITS };
+  }
+
+  /** How strongly the ring reacts to a pointer: 1 on the circles and names, fading to 0 on either side. */
+  function strengthAt({ distance }: Spot) {
+    const { ring, circle } = ringSize(count);
+    const inner = ring - circle - 4;
+    const outer = ring + circle + NAMES_END;
+    if (distance < inner) return smooth(1 - (inner - distance) / FADE_INSIDE);
+    if (distance > outer) return smooth(1 - (distance - outer) / FADE_OUTSIDE);
+    return 1;
+  }
+
+  const personAt = (angle: number) => mod(Math.round(angle / gap), count);
+
+  function pick(index: number) {
+    if (index === selected) return;
+    selected = index;
+    state.onPick(index);
+  }
+
+  /** Lets the ring settle. Whoever was picked stays picked, so the link in the middle can be reached. */
+  function letGo() {
+    following = false;
+    if (held || !powerGoal) return;
+    powerGoal = 0;
+    requestDraw();
+  }
+
+  /** Moves the magnifier to the pointer. `jump` goes to whoever is there, instead of moving from the last spot. */
+  function follow(event: PointerEvent, jump = false) {
+    const spot = locate(event);
+    const strength = pressed ? 1 : strengthAt(spot);
+    if (!strength) return letGo();
+
+    if (jump || !following) {
+      // Coming back somewhere else, the magnifier grows there instead of sliding over.
+      if (!following && Math.abs(wrap(spot.angle - turn - focus)) > 0.2 && !jump) {
+        lens = createLens(count, focus, (power = 0));
+      }
+      focus = lens.back(spot.angle - turn);
+      speed = 0;
+    } else {
+      const moved = wrap(spot.angle - lastAngle);
+      const elapsed = Math.max(1, event.timeStamp - lastTime);
+      speed = speed * 0.7 + ((Math.abs(moved) * spot.pixels) / elapsed) * 0.3;
+      const slowest = 1 / lens.zoom(focus);
+      focus += moved * (slowest + (1 - slowest) * smooth((speed - SLOW) / (FAST - SLOW)));
+    }
+    focus = wrap(focus);
+    turn = wrap(spot.angle - focus);
+    following = true;
+    lastAngle = spot.angle;
+    lastTime = event.timeStamp;
+    powerGoal = strength;
+    if (strength > PICK_STRENGTH) pick(personAt(focus));
+    requestDraw();
+  }
+
+  /** A click holds whoever is under the mouse. Clicking them again lets go, and clicking someone else holds them instead. */
+  function onMouseDown(event: PointerEvent) {
+    pressed = true;
+    lastAngle = locate(event).angle;
+    lastTime = event.timeStamp;
+    area.setPointerCapture(event.pointerId);
+    if (!held) {
+      follow(event);
+      held = true;
+      return;
+    }
+    const index = personAt(lens.back(lastAngle - turn));
+    if (index === selected) {
+      held = false;
+      follow(event, true);
+    } else {
+      pick(index);
+      requestDraw();
+    }
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    const spot = locate(event);
+    if ((event.target as Element).closest('a') || !strengthAt(spot)) return;
+    if (event.pointerType === 'mouse') return onMouseDown(event);
+
+    turning = crowded && Math.abs(wrap(spot.angle - turn - focus)) <= lens.reach;
+    if (turning) {
+      pressed = true;
+      area.setPointerCapture(event.pointerId);
+      follow(event, true);
+    } else {
+      tapStart = { x: event.clientX, y: event.clientY };
+    }
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    if (pressed && held && Math.abs(wrap(locate(event).angle - lastAngle)) > DRAG) held = false;
+    if (!held && (pressed || event.pointerType === 'mouse')) follow(event);
+  }
+
+  function onPointerUp(event: PointerEvent) {
+    if (tapStart && Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) < TAP) {
+      follow(event, true);
+    }
+    if (event.pointerType !== 'mouse') following = false;
+    stopPressing();
+  }
+
+  function onPointerCancel() {
+    following = false;
+    stopPressing();
+  }
+
+  function stopPressing() {
+    pressed = turning = false;
+    tapStart = null;
+  }
+
+  function onPointerLeave(event: PointerEvent) {
+    if (pressed || event.pointerType !== 'mouse') return;
+    held = false;
+    letGo();
+  }
+
+  /** A finger on the magnified part turns the ring. Anywhere else, it scrolls the page. */
+  function onTouchStart(event: TouchEvent) {
+    if (turning) event.preventDefault();
+  }
+
+  area.addEventListener('pointerdown', onPointerDown);
+  area.addEventListener('pointermove', onPointerMove);
+  area.addEventListener('pointerup', onPointerUp);
+  area.addEventListener('pointercancel', onPointerCancel);
+  area.addEventListener('pointerleave', onPointerLeave);
+  area.addEventListener('touchstart', onTouchStart, { passive: false });
+  darkMode.addEventListener('change', refresh);
+
+  refresh();
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
-  const screenObserver = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (onScreen) requestDraw();
-  });
-  screenObserver.observe(canvas);
 
   // A canvas doesn't redraw itself when a font arrives. If one fails, the fallback font is drawn.
   let destroyed = false;
   const redrawWithFonts = () => {
-    if (!destroyed) requestDraw();
+    if (!destroyed) refresh();
   };
-  Promise.all([document.fonts.load('500 18px Jost'), document.fonts.load('14px Jost')]).then(
-    redrawWithFonts,
-    redrawWithFonts,
-  );
+  const everyName = state.ring.map(({ name }) => name).join('');
+  Promise.all(
+    [500, 700].map((weight) =>
+      document.fonts.load(
+        `${weight} 18px ${getComputedStyle(document.body).fontFamily}`,
+        everyName,
+      ),
+    ),
+  ).then(redrawWithFonts, redrawWithFonts);
 
   return {
     update(next) {
       state = next;
       requestDraw();
     },
-    faceFront,
+    goTo(index) {
+      selected = index;
+      focus = index * gap;
+      powerGoal = 1;
+      following = false;
+      requestDraw();
+    },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
-      screenObserver.disconnect();
-      darkMode.removeEventListener('change', requestDraw);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerCancel);
+      darkMode.removeEventListener('change', refresh);
+      area.removeEventListener('pointerdown', onPointerDown);
+      area.removeEventListener('pointermove', onPointerMove);
+      area.removeEventListener('pointerup', onPointerUp);
+      area.removeEventListener('pointercancel', onPointerCancel);
+      area.removeEventListener('pointerleave', onPointerLeave);
+      area.removeEventListener('touchstart', onTouchStart);
     },
   };
 }

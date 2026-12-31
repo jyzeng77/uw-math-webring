@@ -24,7 +24,8 @@ Run the tests and the build before calling anything done. For visual changes, lo
 
 ## Code
 
-- `src/lib/loop.ts` is the only place that decides ring order. The page and the server both use it.
+- `src/lib/loop.ts` is the only place that decides order: who is next and previous, and where people go on the ring. The page and the server both use it.
+- Next and previous follow the order of `src/data/members.json`, so only add people at the end.
 - `src/lib` and `server` don't use React or browser APIs.
 - Text used in more than one place on the site goes in `src/site.ts`.
 - Put file extensions on imports. The join workflow runs `scripts/join.ts` and what it imports directly with Node, without installing packages.
@@ -33,10 +34,11 @@ Run the tests and the build before calling anything done. For visual changes, lo
 
 ## Design
 
-- Minimalist, playful but still academic, and not AI-looking.
+- Warm, human, intentional and a bit nostalgic. Playful but still academic, and not AI-looking.
+- Functional and not distastefully cluttered.
 - Inspired by the CS Webring, not a copy of it.
-- Keep the loop clean.
-- One font: Jost.
+- One font: CMU Concrete.
+- The ring has to work with 4 people and with 300. Check both.
 
 ## Docs
 

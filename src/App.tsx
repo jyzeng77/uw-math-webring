@@ -4,26 +4,26 @@ import Header from './components/Header.tsx';
 import MemberList from './components/MemberList.tsx';
 import Ring from './components/Ring.tsx';
 import SelectedMember from './components/SelectedMember.tsx';
-import { arrange, inRing, mod, shortestSteps } from './lib/loop.ts';
+import { byYear, inRing } from './lib/loop.ts';
 import { registry } from './lib/members.ts';
 import { matcher } from './lib/search.ts';
 
-// The member file is built into the page, so the loop only needs working out once.
-const loop = arrange(inRing(registry.members));
-const { ring } = loop;
+// The member file is built into the page, so these only need working out once.
+const joined = inRing(registry.members);
+const ring = byYear(joined);
 
 /** The homepage. */
 export default function App() {
-  return ring.length ? <RingPage /> : <EmptyPage />;
+  return joined.length ? <RingPage /> : <EmptyPage />;
 }
 
-/** Shown when there is no one to put on the loop. */
+/** Shown when there is no one to put on the ring. */
 function EmptyPage() {
   return (
     <main>
-      <section>
-        <Header />
-        <p className="nobody">No one is in the ring yet.</p>
+      <Header />
+      <section className="people">
+        <p>No one is in the ring yet.</p>
         <Footer />
       </section>
     </main>
@@ -31,36 +31,38 @@ function EmptyPage() {
 }
 
 function RingPage() {
-  // Counted in steps from member 0 and never wrapped, so the marker keeps going
-  // the same way past the end of the ring instead of running back to the start.
-  const [goal, setGoal] = useState(0);
+  const [selected, setSelected] = useState(() => ring.indexOf(joined[0]));
+  const [goal, setGoal] = useState<{ index: number } | null>(null);
   const [query, setQuery] = useState('');
-  const matches = useMemo(() => ring.map(matcher(query)), [query]);
-  const selected = mod(goal, ring.length);
+  const matches = useMemo(() => matcher(query), [query]);
+  const ringMatches = useMemo(() => ring.map(matches), [matches]);
+
+  /** Searching also moves the ring to the first person found. */
+  function search(text: string) {
+    setQuery(text);
+    const found = text.trim() ? joined.find(matcher(text)) : undefined;
+    if (!found) return;
+    const index = ring.indexOf(found);
+    setSelected(index);
+    setGoal({ index });
+  }
 
   return (
     <main>
-      <section className="figure">
-        <Header />
-        <Ring
-          loop={loop}
-          goal={goal}
-          matches={matches}
-          onPick={(index) => setGoal(goal + shortestSteps(selected, index, ring.length))}
-        />
-        <SelectedMember member={ring[selected]} onStep={(by) => setGoal(goal + by)} />
-      </section>
-
+      <Header />
+      <Ring ring={ring} matches={ringMatches} selected={selected} goal={goal} onPick={setSelected}>
+        <SelectedMember member={ring[selected]} />
+      </Ring>
       <section className="people">
         <MemberList
-          ring={ring}
+          members={joined}
           matches={matches}
-          selected={selected}
+          selected={ring[selected]}
           query={query}
-          onQueryChange={setQuery}
+          onQueryChange={search}
         />
-        {ring.some((member) => member.sample) && (
-          <p className="soft note">The placeholders will leave once more people join.</p>
+        {joined.some((member) => member.sample) && (
+          <p className="note">The placeholders will leave once more people join.</p>
         )}
         <Footer />
       </section>

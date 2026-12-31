@@ -9,5 +9,6 @@ test('search takes text or an interval of years', () => {
   assert.deepEqual(years('(2027,2029]'), [2028, 2029]);
   assert.deepEqual(years('2028'), [2028]);
   assert.ok(matcher('PURE')(person('a')));
+  assert.ok(matcher('a.example')(person('a')));
   assert.ok(!matcher('zzz')(person('a')));
 });

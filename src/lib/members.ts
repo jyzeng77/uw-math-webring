@@ -14,14 +14,21 @@ export interface Member {
   name: string;
   website: string;
   program: string;
-  /** Actual or expected. Decides where the member sits on the loop. */
+  /** Actual or expected. Decides where the member sits on the ring, but not who their neighbours are. */
   graduationYear: number;
-  /** Stored but not used yet. Placement and search only look at the year. */
+  /** Stored but not used yet. The ring and search only look at the year. */
   graduationTerm: Term;
   /** Placeholder profile, not a real person. */
   sample: boolean;
   /** false = left the ring. Keep the record so their old links still work. */
   active: boolean;
+}
+
+/** Short text for a link to their site: the address without the parts everyone's has. Placeholders say what they are. */
+export function siteName({ website, program }: Member) {
+  // Placeholders' pages are on this site, so their address is only a path.
+  if (website.startsWith('/')) return program;
+  return website.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 }
 
 /** The contents of src/data/members.json. */

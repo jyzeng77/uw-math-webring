@@ -8,7 +8,8 @@ Only record a reason here if the owner gave it. Suggestions that haven't been de
 
 - Connect the personal sites of Waterloo math students and alumni in one continuous ring.
 - Adding or removing a member never means changing anyone else's links.
-- Minimalist, playful but still academic, and not AI-looking.
+- Warm, human, intentional and a bit nostalgic. Playful but still academic, and not AI-looking.
+- Functional and not distastefully cluttered.
 - Visually inspired by the [CS Webring](https://cs.uwatering.com/), but not a copy of it.
 - A simple first version that can grow.
 
@@ -17,20 +18,25 @@ Only record a reason here if the owner gave it. Suggestions that haven't been de
 December 2026.
 
 - The name is Waterloo Math Ring.
-- The loop is shaped by graduation year, as long as it stays clean.
+- The ring is a circle for each person, with everyone's name around the outside. It stays one size, in one place, and easy to take in at a glance.
+- The ring is a picture, in order of graduation year. People who share a year are in the order they joined.
+- Previous and next go by the order people joined, and are only on members' websites, not on ours.
+- The list is in the order people joined, and visitors can sort it by graduation year instead.
+- The part of the ring under the mouse is magnified, like the macOS Dock. It's centred on the mouse, has no delay, and only reacts when the mouse is near the ring.
+- Fonts load before the page shows, so the text never visibly changes font.
 - Clicking someone in the list opens their site.
-- One font for now: Jost. Euler and Old Standard were tried and disliked.
+- The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
 - Once a request is approved, GitHub adds the person automatically.
 - A member's ID is their domain for now, an idea from the CS Webring.
 - Three placeholder members have pages on this site, with ring links, that ask people in math to join. They leave the list by themselves once there are at least 5 real members.
 - The join form asks for graduation term as well as year.
-- The first design, a directory with three switchable styles, was replaced.
+- Replaced designs: a directory with three switchable styles, then a pink loop shaped by graduation year. A ring drawn as a pink tie was tried in a mockup and dropped: too unserious, and not ring-like.
 
 ## Still open
 
-- **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the loop, search, and when someone counts as an alum.
+- **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the ring, sorting and search.
 - **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**
 - **Checking that someone is a Waterloo math student or alum.** Program and graduation year are self-reported.

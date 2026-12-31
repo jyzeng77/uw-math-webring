@@ -1,17 +1,26 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRingView, type RingState, type RingView } from './ringView.ts';
 
+interface Props extends RingState {
+  /** Someone to move the magnifier to. A new object moves it, even to the same person. */
+  goal: { index: number } | null;
+  /** Goes in the middle of the ring. */
+  children: ReactNode;
+}
+
 /**
- * The pink loop. React only owns the <canvas> element and passes changes along:
- * ringView.ts handles movement and pointers, and drawRing.ts does the drawing.
+ * The ring. React only owns the elements and passes changes along: ringView.ts
+ * handles movement and pointers, and drawRing.ts does the drawing.
  */
-export default function Ring(props: RingState) {
+export default function Ring({ goal, children, ...state }: Props) {
+  const areaRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RingView>(null);
 
-  // Set up once. Later props reach the view through the effects below, which run after this one.
-  useEffect(() => {
-    const view = createRingView(canvasRef.current!, props);
+  // Set up once, before the page is painted, so the ring appears along with everything else.
+  // Later props reach the view through the effects below, which run after this one.
+  useLayoutEffect(() => {
+    const view = createRingView(areaRef.current!, canvasRef.current!, state);
     viewRef.current = view;
     return () => {
       viewRef.current = null;
@@ -19,17 +28,20 @@ export default function Ring(props: RingState) {
     };
   }, []);
 
-  useEffect(() => viewRef.current?.update(props));
+  useEffect(() => viewRef.current?.update(state));
 
-  // Choosing someone turns the loop back to face them after a drag.
-  useEffect(() => viewRef.current?.faceFront(), [props.goal]);
+  useEffect(() => {
+    if (goal) viewRef.current?.goTo(goal.index);
+  }, [goal]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="ring"
-      role="img"
-      aria-label="A pink loop crossing a horizontal line marked today. Alumni are above the line, students below, placed by graduation year."
-    />
+    <div ref={areaRef} className="ring">
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="A ring made of a circle for each member, with their names around it, in order of graduation year. Everyone is also in the list on this page."
+      />
+      {children}
+    </div>
   );
 }

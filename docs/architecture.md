@@ -6,17 +6,17 @@ How the project is organized and the mechanics of how each part works together.
 
 For decisions that were made regarding the architecture and other aspects of the website, see [decisions.md](./decisions.md).
 
-## The Loop
+## The ring
 
-Everyone sits on the loop by graduation year, alumni above the line and students below. Each member puts three links on their site (previous, webring, next), and those links never need changing when people join or leave.
+Members are in a ring in the order they joined. Each one puts three links on their site (previous, webring, next), and those links never need changing when people join or leave. The homepage draws the ring by graduation year instead, as a picture to explore.
 
 ## How it works now
 
 This describes the current build. Anything not listed under [Decided](./decisions.md#decided) is open to change.
 
-- **Placement:** `src/lib/loop.ts` places members by graduation year, alumni above the line marked "today" and students below. Graduate students use the year they expect to finish.
-- **Order:** ring order follows the loop. The page and the redirects use the same function. Someone's neighbours can change when people join or a class graduates, but their links stay the same.
-- **Graduating:** a year's class moves above the line in July. This is a placeholder: see graduation terms under [Still open](./decisions.md#still-open).
+- **Order:** `src/lib/loop.ts` decides both orders. Previous and next follow `src/data/members.json`, where new people are added at the end, so someone new only goes between the newest member and the first. The drawing goes by graduation year, then by when people joined. Graduate students use the year they expect to finish.
+- **Drawing:** a circle for each person, coloured by graduation year, with their name outside it. Circles get smaller and overlap as people join, and the ring stays the same size.
+- **Magnifier:** above 56 people, the ring magnifies the part under the mouse. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle. On a touchscreen, tapping magnifies a spot and dragging that spot turns the ring.
 - **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
 
   | Request from | Result |
@@ -31,11 +31,12 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
-- **Graduation term:** stored for each member but not used yet. Placement and search only look at the year.
-- **List:** each name links to that person's site. The loop and the −1 and +1 buttons select someone without leaving the page.
-- **Search:** text, or an interval of years such as `[2027, 2029)`.
-- **Look:** black on white, reversed in dark mode, with pink on the loop, underlines and hover.
-- **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The loop is drawn on a 2D canvas.
+- **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
+- **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year.
+- **Search:** name, program, year, website, or an interval of years such as `[2027, 2029)`. It also moves the ring to the first person found.
+- **Look:** wine, pink and mustard on cream, or on dark brown in dark mode.
+- **Fonts:** `src/fonts.ts` holds the page back until the font has loaded, or for 2 seconds at most.
+- **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The ring is drawn on a 2D canvas.
 
 ## Run it
 
@@ -89,12 +90,14 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | Where | What |
 | --- | --- |
 | `src/main.tsx` | Starts the page, and picks between the homepage and a placeholder's page |
-| `src/site.ts` | Site name, byline and the How to join address |
+| `src/site.ts` | Site name and the How to join address |
+| `src/fonts.ts` | Loads the font before the page shows |
 | `src/App.tsx` | The homepage: what's selected, what's searched for, and the layout |
 | `src/components/` | The pieces of the page, one per file |
-| `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The loop: its place on the page, its movement and clicks, and its drawing |
-| `src/styles.css` | All the styles, and the colours the loop uses |
-| `src/lib/loop.ts` | Loop shape and ring order |
+| `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The ring: its place on the page, its movement and clicks, and its drawing |
+| `src/styles.css` | All the styles, and the colours the ring uses |
+| `src/lib/loop.ts` | Who is in the ring, and both orders |
+| `src/lib/lens.ts` | The maths of the magnifier |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `src/data/members.json` | The members |
 | `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
