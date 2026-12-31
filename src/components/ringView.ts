@@ -72,13 +72,12 @@ function smooth(value: number) {
  * and you travel around the ring at full speed.
  *
  * `area` is the ring's square and gets the pointer events. Only draws when
- * something changes, and calls `onDraw` each time. Returns null if the browser can't draw on a canvas.
+ * something changes. Returns null if the browser can't draw on a canvas.
  */
 export function createRingView(
   area: HTMLElement,
   canvas: HTMLCanvasElement,
   initial: RingState,
-  onDraw: () => void,
 ): RingView | null {
   const context = canvas.getContext('2d');
   if (!context) return null;
@@ -124,7 +123,6 @@ export function createRingView(
   function draw() {
     if (!canvas.width) return;
     drawRing(ctx, theme, { people, matches: state.matches, selected, lens, turn });
-    onDraw();
   }
 
   function requestDraw() {

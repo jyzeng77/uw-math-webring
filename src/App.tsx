@@ -5,6 +5,7 @@ import JoinLink from './components/JoinLink.tsx';
 import MemberList from './components/MemberList.tsx';
 import Ring from './components/Ring.tsx';
 import SelectedMember from './components/SelectedMember.tsx';
+import Tie from './components/Tie.tsx';
 import { byYear, inRing } from './lib/loop.ts';
 import { registry } from './lib/members.ts';
 import { matcher } from './lib/search.ts';
@@ -51,6 +52,7 @@ function RingPage() {
 
   return (
     <main>
+      <Tie />
       <Header />
       <JoinLink>Join the ring</JoinLink>
       <Ring ring={ring} matches={ringMatches} selected={selected} goal={goal} onPick={setSelected}>

@@ -13,13 +13,14 @@
   --pink: #ef94a3;
   --mustard: #dfa53a;
   --empty: #ebc3ae;
-  --empty-name: #bf8e7a;
+  --empty-name: #d0a48f;
 
-  /* The tie behind the ring */
-  --tie: #f1bcb3;
-  --tie-knot: #eba9a8;
-  --tie-stripe: #e3b154;
-  --tie-line: #d07f90;
+  /* The tie */
+  --tie: #f3b9b8;
+  --tie-knot: #eda5aa;
+  --tie-stripe: #eec678;
+  --tie-line: #b85a70;
+  --tie-text: #a8485f;
 
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
@@ -52,7 +53,7 @@ ol {
 }
 
 h1 {
-  font-size: 44px;
+  font-size: clamp(36px, 11.2vw, 44px);
   font-weight: 700;
   line-height: 1.02;
 }
@@ -89,6 +90,7 @@ button {
 /* Page. On phones everything is in one column, with the ring above the list. */
 
 main {
+  position: relative;
   max-width: 1280px;
   margin: auto;
   padding: 32px 20px 72px;
@@ -100,8 +102,22 @@ header h1 {
 }
 
 header p {
-  max-width: 22em;
+  max-width: min(22em, 100% - 112px);
   margin-top: 14px;
+}
+
+/* The tie. It hangs from the top of the page, in the space beside the title.
+   The title and intro keep clear of it, so it's never covered. */
+
+.tie {
+  --length: clamp(190px, 64vw, 250px);
+  position: absolute;
+  top: 0;
+  right: 14px;
+  width: calc(var(--length) * 0.44);
+  height: var(--length);
+  font-family: 'CMU Typewriter Text', monospace;
+  pointer-events: none;
 }
 
 /* The ring */
@@ -113,21 +129,10 @@ header p {
   aspect-ratio: 1;
   margin: 22px auto 0;
   touch-action: pan-y;
-  z-index: 0; /* keeps the tie above the page's background */
-}
-
-/* Its height and place are set in src/components/tieView.ts */
-.tie {
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  width: 100%;
-  font-family: 'CMU Typewriter Text', monospace;
-  pointer-events: none;
 }
 
 /* Bigger than its square, so magnified names have room. Matches OVERHANG in src/components/drawRing.ts: 48 / 640. */
-.circles {
+.ring canvas {
   position: absolute;
   inset: -7.5%;
   width: 115%;
@@ -174,9 +179,8 @@ header p {
 
 /* Search and sorting. Both are drawn as boxes, so they look like things to use. */
 
-/* The space above is padding, so the tie stays out of the goose's way */
 .people {
-  padding-top: 76px;
+  margin-top: 76px;
 }
 
 .controls {
@@ -437,7 +441,7 @@ footer {
   }
 
   h1 {
-    font-size: 58px;
+    font-size: clamp(46px, 4.6vw, 58px);
   }
 
   main:not(.placeholder) {
@@ -449,7 +453,14 @@ footer {
   }
 
   header p {
+    max-width: min(22em, 100% - 40px);
     margin-top: 22px;
+  }
+
+  /* Centred just left of the gap between the columns */
+  .tie {
+    --length: clamp(200px, 23.5vw, 300px);
+    right: calc((100% - 160px) * 0.541 + 80px - var(--length) * 0.1);
   }
 
   /* In the corner above the ring, which is round, so it has room there */
