@@ -84,7 +84,6 @@ export function createRingView(
   const ctx = context;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const darkMode = matchMedia('(prefers-color-scheme: dark)');
   const hasMouse = matchMedia('(hover: hover)').matches;
   const count = initial.ring.length;
   const gap = TAU / count;
@@ -142,7 +141,7 @@ export function createRingView(
     if (!arrived) requestDraw();
   }
 
-  /** Reads the colours and font again, for when either changes. */
+  /** Reads the colours and font, and measures the names again, for when the font arrives. */
   function refresh() {
     theme = readTheme(canvas);
     people = describePeople(ctx, theme, state.ring);
@@ -301,7 +300,6 @@ export function createRingView(
   area.addEventListener('pointercancel', onPointerCancel);
   area.addEventListener('pointerleave', onPointerLeave);
   area.addEventListener('touchstart', onTouchStart, { passive: false });
-  darkMode.addEventListener('change', refresh);
 
   refresh();
   const resizeObserver = new ResizeObserver(resize);
@@ -338,7 +336,6 @@ export function createRingView(
       destroyed = true;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
-      darkMode.removeEventListener('change', refresh);
       area.removeEventListener('pointerdown', onPointerDown);
       area.removeEventListener('pointermove', onPointerMove);
       area.removeEventListener('pointerup', onPointerUp);

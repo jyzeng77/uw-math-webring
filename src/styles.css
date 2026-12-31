@@ -1,12 +1,11 @@
 /* One font, CMU Concrete: 700 for the title and whoever is picked, 500 for the rest, italic for years.
    The ring reads its colours from here too (readTheme in src/components/drawRing.ts), so keep them plain. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #fbf1dc;
   --ink: #3a2024;
   --soft: #7d5b55;
   --accent: #8a2540;
-  --rule: #3a202440;
 
   /* The circles, which take turns by graduation year */
   --wine: #8a2540;
@@ -16,20 +15,6 @@
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
   --name-b: #8a2540;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #26161a;
-    --ink: #fbf1dc;
-    --soft: #c0a297;
-    --accent: #f2a3b0;
-    --rule: #fbf1dc38;
-
-    --wine: #c04a66;
-    --name-a: #dcc5b4;
-    --name-b: #f2a3b0;
-  }
 }
 
 /* Base */

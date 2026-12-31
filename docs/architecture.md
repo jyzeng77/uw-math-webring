@@ -34,7 +34,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
 - **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year.
 - **Search:** name, program, year, website, or an interval of years such as `[2027, 2029)`. It also moves the ring to the first person found.
-- **Look:** wine, pink and mustard on cream, or on dark brown in dark mode.
+- **Look:** wine, pink and mustard on cream. There is no dark version, so it looks the same in dark mode.
 - **Fonts:** `src/fonts.ts` holds the page back until the font has loaded, or for 2 seconds at most.
 - **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The ring is drawn on a 2D canvas.
 

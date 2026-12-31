@@ -11,7 +11,7 @@ npm test
 npm run build   # also type-checks
 ```
 
-Run the tests and the build before calling anything done. For visual changes, look at the page at phone and desktop widths, in light and dark mode.
+Run the tests and the build before calling anything done. For visual changes, look at the page at phone and desktop widths.
 
 ## Never
 
