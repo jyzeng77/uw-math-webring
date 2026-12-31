@@ -1,4 +1,4 @@
-# Working on the Waterloo Math Webring
+# Working on the Waterloo Math Ring
 
 Read [docs/decisions.md](docs/decisions.md) before changing the design, the ring order or the stack. Ask before undoing anything listed under Decided. [docs/architecture.md](docs/architecture.md) covers how the site works, setup and where things are.
 

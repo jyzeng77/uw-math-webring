@@ -16,6 +16,7 @@ Only record a reason here if the owner gave it. Suggestions that haven't been de
 
 December 2026.
 
+- The name is Waterloo Math Ring.
 - The loop is shaped by graduation year, as long as it stays clean.
 - One font for now: Jost. Euler and Old Standard were tried and disliked.
 - More complex widgets are left out of the first version.

@@ -14,7 +14,7 @@ export default function App() {
   const [copied, setCopied] = useState('');
   const matches = useMemo(() => ring.map(matcher(query)), [query]);
 
-  if (!n) return <main><section><h1>Waterloo Math Webring</h1><p className="soft">No one is in the ring yet.</p></section></main>;
+  if (!n) return <main><section><h1>Waterloo Math Ring</h1><p className="soft">No one is in the ring yet.</p></section></main>;
 
   const at = mod(goal, n), member = ring[at], firstName = member.name.split(' ')[0];
   const select = (next: number, text: string) => { setGoal(next); setEquation(text); setCopied(''); };
@@ -25,9 +25,9 @@ export default function App() {
   };
 
   const origin = window.location.origin;
-  const links = `<nav aria-label="Waterloo Math Webring">
+  const links = `<nav aria-label="Waterloo Math Ring">
   <a href="${origin}/prev/${member.id}">previous</a>,
-  <a href="${origin}/">math webring</a>,
+  <a href="${origin}/">math ring</a>,
   <a href="${origin}/next/${member.id}">next</a>
 </nav>`;
   const copy = async () => {
@@ -37,7 +37,7 @@ export default function App() {
 
   return <main>
     <section className="figure">
-      <h1>Waterloo Math Webring</h1>
+      <h1>Waterloo Math Ring</h1>
       <p className="soft tagline">Technically a cyclic group.</p>
       <Ring loop={loop} goal={goal} matches={matches} onPick={pick} />
       <div className="stepper">
@@ -63,7 +63,7 @@ export default function App() {
 
       <h2>Join</h2>
       <p>Members put three links on their site. The links never need changing, even when people join or leave. These are {firstName}’s:</p>
-      <p className="embed"><a href={`/prev/${member.id}`}>previous</a>, <a href="/">math webring</a>, <a href={`/next/${member.id}`}>next</a></p>
+      <p className="embed"><a href={`/prev/${member.id}`}>previous</a>, <a href="/">math ring</a>, <a href={`/next/${member.id}`}>next</a></p>
       <p><button className="copy" onClick={copy}>Copy the HTML</button> <span className="soft" role="status">{copied}</span></p>
       {copied.startsWith('Select') && <pre tabIndex={0}>{links}</pre>}
       <p className="soft note">A student project, not affiliated with the University of Waterloo.</p>
