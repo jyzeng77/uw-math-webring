@@ -13,7 +13,13 @@
   --pink: #ef94a3;
   --mustard: #dfa53a;
   --empty: #ebc3ae;
-  --empty-name: #d0a48f;
+  --empty-name: #bf8e7a;
+
+  /* The tie behind the ring */
+  --tie: #f1bcb3;
+  --tie-knot: #eba9a8;
+  --tie-stripe: #e3b154;
+  --tie-line: #d07f90;
 
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
@@ -86,7 +92,7 @@ main {
   max-width: 1280px;
   margin: auto;
   padding: 32px 20px 72px;
-  overflow-x: clip; /* the ring's canvas is slightly wider than a phone */
+  overflow: clip; /* the ring's canvas is slightly wider than a phone */
 }
 
 header h1 {
@@ -107,10 +113,21 @@ header p {
   aspect-ratio: 1;
   margin: 22px auto 0;
   touch-action: pan-y;
+  z-index: 0; /* keeps the tie above the page's background */
+}
+
+/* Its height and place are set in src/components/tieView.ts */
+.tie {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  width: 100%;
+  font-family: 'CMU Typewriter Text', monospace;
+  pointer-events: none;
 }
 
 /* Bigger than its square, so magnified names have room. Matches OVERHANG in src/components/drawRing.ts: 48 / 640. */
-.ring canvas {
+.circles {
   position: absolute;
   inset: -7.5%;
   width: 115%;
@@ -157,8 +174,9 @@ header p {
 
 /* Search and sorting. Both are drawn as boxes, so they look like things to use. */
 
+/* The space above is padding, so the tie stays out of the goose's way */
 .people {
-  margin-top: 30px;
+  padding-top: 76px;
 }
 
 .controls {
@@ -173,8 +191,12 @@ header p {
   border: 1.5px solid var(--ink);
 }
 
-.search {
+.search-spot {
+  position: relative;
   flex: 1;
+}
+
+.search {
   align-items: center;
   gap: 10px;
   padding-left: 12px;
@@ -192,6 +214,89 @@ header p {
   fill: none;
   stroke: var(--accent);
   stroke-width: 2;
+}
+
+/* The goose. Its perch is the top edge of the search box. */
+
+.perch {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+}
+
+.goose {
+  position: absolute;
+  bottom: -1px;
+  width: 62px;
+  height: 58px;
+  cursor: pointer;
+  transition: translate linear;
+}
+
+.goose svg {
+  display: block;
+  overflow: visible;
+}
+
+.goose i {
+  position: absolute;
+  top: -6px;
+  padding: 0 4px;
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.goose.honk i {
+  opacity: 1;
+}
+
+.goose .neck {
+  transform-origin: 43px 30px;
+  transition: transform 0.25s;
+}
+
+.goose.peck .neck {
+  transform: rotate(62deg);
+}
+
+.goose.honk .neck {
+  transform: rotate(14deg) scale(1.06);
+}
+
+.goose .leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.goose.walk .leg {
+  animation: step 0.5s infinite alternate ease-in-out;
+}
+
+.goose.walk .other {
+  animation-direction: alternate-reverse;
+}
+
+.goose.walk .body {
+  animation: bob 0.25s infinite alternate ease-in-out;
+}
+
+@keyframes step {
+  from {
+    transform: rotate(24deg);
+  }
+  to {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-1px);
+  }
 }
 
 .search input {

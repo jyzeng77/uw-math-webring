@@ -25,6 +25,8 @@ December 2026.
 - The part of the ring under the mouse is magnified, like the macOS Dock. It's centred on the mouse, has no delay, and only reacts when the mouse is near the ring.
 - Fonts load before the page shows, so the text never visibly changes font.
 - Clicking someone in the list opens their site.
+- A faint pink tie made of LaTeX sits behind the ring. Its characters are left out wherever something is in front of them.
+- A goose in a pink tie walks along the top of the search box.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
