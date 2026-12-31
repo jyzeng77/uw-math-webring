@@ -21,7 +21,7 @@ export default function App() {
   if (!n) return <main>
     <section>
       <h1>Waterloo Math Ring</h1>
-      <p className="soft tagline">Technically a cyclic group.</p>
+      <p className="soft tagline">A webring for UWaterloo's Faculty of Math</p>
       <p className="nobody">No one is in the ring yet.</p>
       {join}
     </section>
