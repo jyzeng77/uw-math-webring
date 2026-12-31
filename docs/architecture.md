@@ -32,6 +32,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. Placement and search only look at the year.
+- **List:** each name links to that person's site. The loop and the −1 and +1 buttons select someone without leaving the page.
 - **Search:** text, or an interval of years such as `[2027, 2029)`.
 - **Look:** black on white, reversed in dark mode, with pink on the loop, underlines and hover.
 - **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The loop is drawn on a 2D canvas.

@@ -18,6 +18,7 @@ December 2026.
 
 - The name is Waterloo Math Ring.
 - The loop is shaped by graduation year, as long as it stays clean.
+- Clicking someone in the list opens their site.
 - One font for now: Jost. Euler and Old Standard were tried and disliked.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.

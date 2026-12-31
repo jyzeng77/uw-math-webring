@@ -54,9 +54,9 @@ export default function App() {
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find someone" aria-label="Find someone by name, program or graduation year" autoComplete="off" spellCheck={false} />
       <ol>
         {ring.map((person, i) => matches[i] && <li key={person.id}>
-          <button onClick={() => pick(i)} aria-current={i === at}>
+          <a href={person.website} aria-current={i === at}>
             <span className="soft">{i}</span><span className="name">{person.name}</span><span className="soft">{person.graduationYear}</span>
-          </button>
+          </a>
         </li>)}
       </ol>
       {!matches.some(Boolean) && <p className="empty" role="status"><span aria-hidden="true">∅</span><span className="hidden">No one matches</span></p>}
