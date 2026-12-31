@@ -16,8 +16,8 @@ This describes the current build. Anything not listed under [Decided](./decision
 
 - **Order:** `src/lib/loop.ts` decides both orders. Previous and next follow `src/data/members.json`, where new people are added at the end, so someone new only goes between the newest member and the first. The drawing goes by graduation year, then by when people joined. Graduate students use the year they expect to finish.
 - **Drawing:** a circle for each person, coloured by graduation year, with their name outside it. Circles get smaller and overlap as people join, and the ring stays the same size.
-- **Empty circles:** the ring always has at least 36 circles. Until there are that many people, `src/lib/slots.ts` spreads them out and the rest are drawn as faint, empty circles, which can't be picked.
-- **Magnifier:** above 56 people, the ring magnifies the part under the mouse. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle. On a touchscreen, tapping magnifies a spot and dragging that spot turns the ring.
+- **Empty circles:** the ring always has at least 36 circles. Until there are that many people, `src/lib/slots.ts` spreads them out and the rest are drawn as faint, empty circles, which can't be picked. Beside them are faint invitations such as "your name here", listed in `src/components/drawRing.ts`.
+- **Magnifier:** the ring magnifies the part under the mouse, more strongly the more people there are. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle. On a touchscreen, tapping magnifies a spot and dragging that spot turns the ring.
 - **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
 
   | Request from | Result |
@@ -33,7 +33,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
-- **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year.
+- **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. The circle beside each name has the same colour as on the ring.
 - **Search:** name, program, year, website, or an interval of years such as `[2027, 2029)`. It also moves the ring to the first person found.
 - **Look:** wine, pink and mustard on cream. There is no dark version, so it looks the same in dark mode.
 - **Fonts:** `src/fonts.ts` holds the page back until the font has loaded, or for 2 seconds at most.

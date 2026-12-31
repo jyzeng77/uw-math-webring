@@ -1,4 +1,4 @@
-import { createLens, isCrowded, wrap, type Lens } from '../lib/lens.ts';
+import { createLens, wrap, type Lens } from '../lib/lens.ts';
 import type { Member } from '../lib/members.ts';
 import { angleOf, personAt, slotCount } from '../lib/slots.ts';
 import {
@@ -87,7 +87,6 @@ export function createRingView(
   const hasMouse = matchMedia('(hover: hover)').matches;
   const count = initial.ring.length;
   const slots = slotCount(count);
-  const crowded = isCrowded(slots);
 
   let state = initial;
   let theme: Theme;
@@ -248,7 +247,7 @@ export function createRingView(
     if ((event.target as Element).closest('a') || !strengthAt(spot)) return;
     if (event.pointerType === 'mouse') return onMouseDown(event);
 
-    turning = crowded && Math.abs(wrap(spot.angle - turn - focus)) <= lens.reach;
+    turning = Math.abs(wrap(spot.angle - turn - focus)) <= lens.reach;
     if (turning) {
       pressed = true;
       area.setPointerCapture(event.pointerId);

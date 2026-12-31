@@ -15,21 +15,20 @@ export interface Lens {
   swell(angle: number): number;
   /** How many times more room a person gets than without the lens. */
   zoom(angle: number): number;
-  /** How far from the centre people are still clearly magnified, as it appears. 0 if nothing is. */
+  /** How far from the centre people are still clearly magnified, as it appears. */
   reach: number;
 }
 
 /** Room each person gets at the centre of the lens. */
 const ROOMY = 0.112;
+/** Small rings have room already, but the centre still gets this many times more, so they feel the same to use. */
+const LEAST_ZOOM = 1.5;
 /** The lens moves people this far to either side. Beyond it, nothing changes. */
 const EDGE = 1.6;
 const STEPS = 400;
 
 /** The same angle, between -π and π. */
 export const wrap = (angle: number) => angle - TAU * Math.round(angle / TAU);
-
-/** Whether a ring of this many people is crowded enough to need magnifying. */
-export const isCrowded = (count: number) => TAU / count < ROOMY;
 
 /** Smallest number of people on each side that stand out. More people need a wider lens. */
 function halfWidth(count: number) {
@@ -41,7 +40,7 @@ function halfWidth(count: number) {
 
 /** `power` runs from 0, where the lens does nothing, to 1. */
 export function createLens(count: number, focus: number, power: number): Lens {
-  const peak = 1 + (Math.max(1, ROOMY / (TAU / count)) - 1) * power;
+  const peak = 1 + (Math.max(LEAST_ZOOM, ROOMY / (TAU / count)) - 1) * power;
   const width = halfWidth(count);
 
   const bump = (distance: number) =>
@@ -93,6 +92,6 @@ export function createLens(count: number, focus: number, power: number): Lens {
     back,
     swell: (angle) => power * near(angle),
     zoom: (angle) => 1 + (peak - 1) * near(angle),
-    reach: isCrowded(count) ? out(focus + width) - focus : 0,
+    reach: out(focus + width) - focus,
   };
 }

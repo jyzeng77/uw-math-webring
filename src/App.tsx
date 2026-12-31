@@ -61,9 +61,6 @@ function RingPage() {
           query={query}
           onQueryChange={search}
         />
-        {joined.some((member) => member.sample) && (
-          <p className="note">The placeholders will leave once more people join.</p>
-        )}
         <Footer />
       </section>
     </main>

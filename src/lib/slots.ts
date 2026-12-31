@@ -9,7 +9,7 @@ import { mod, TAU } from './loop.ts';
 
 const FEWEST_SLOTS = 36;
 /** Pointing within this many slots of someone picks them. */
-const PICK_REACH = 2;
+const PICK_REACH = 1;
 
 export const slotCount = (people: number) => Math.max(FEWEST_SLOTS, people);
 
@@ -26,7 +26,7 @@ export function personAt(angle: number, people: number): number | null {
   const slot = (mod(angle, TAU) / TAU) * slotCount(people);
   const near = Math.round((slot * people) / slotCount(people));
   let closest: number | null = null;
-  let smallest = ((PICK_REACH + 0.5) * TAU) / slotCount(people);
+  let smallest = (PICK_REACH * TAU) / slotCount(people);
   for (const candidate of [near - 1, near, near + 1]) {
     const index = mod(candidate, people);
     const distance = Math.abs(wrap(angleOf(index, people) - angle));

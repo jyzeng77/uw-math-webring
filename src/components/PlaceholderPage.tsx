@@ -12,9 +12,7 @@ export default function PlaceholderPage({ id, name, opening }: Placeholder) {
         This page is a placeholder. If you study math at Waterloo, or used to, join the ring and put
         your own website here instead.
       </p>
-      <p>
-        <JoinLink>How to join</JoinLink>
-      </p>
+      <JoinLink>Join the ring</JoinLink>
       <nav aria-label={SITE_NAME}>
         <a href={`/prev/${id}`}>previous</a>, <a href="/">math ring</a>,{' '}
         <a href={`/next/${id}`}>next</a>

@@ -6,12 +6,14 @@
   --ink: #3a2024;
   --soft: #7d5b55;
   --accent: #8a2540;
+  --field: #fffaee;
 
   /* The circles, which take turns by graduation year */
   --wine: #8a2540;
   --pink: #ef94a3;
   --mustard: #dfa53a;
   --empty: #ebc3ae;
+  --empty-name: #d0a48f;
 
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
@@ -92,7 +94,7 @@ header h1 {
 }
 
 header p {
-  max-width: 25em;
+  max-width: 22em;
   margin-top: 14px;
 }
 
@@ -138,64 +140,154 @@ header p {
   line-height: 1.15;
 }
 
-/* Search and member list */
+/* Joining */
+
+.join {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 9px 18px;
+  background: var(--accent);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.join:hover {
+  background: var(--ink);
+}
+
+/* Search and sorting. Both are drawn as boxes, so they look like things to use. */
 
 .people {
   margin-top: 30px;
 }
 
-.people input {
-  width: 100%;
-  height: 46px;
-  border-bottom: 1.5px solid var(--ink);
+.controls {
+  display: flex;
+  gap: 12px;
 }
 
-.people input::placeholder {
+.search,
+.switch {
+  display: flex;
+  height: 46px;
+  border: 1.5px solid var(--ink);
+}
+
+.search {
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-left: 12px;
+  background: var(--field);
+  cursor: text;
+}
+
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.search svg {
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.search input {
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.search input::placeholder {
   color: var(--soft);
-  font-style: italic;
   opacity: 1;
 }
 
-.sorts {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  margin-top: 8px;
-  color: var(--soft);
-  font-size: 16px;
-  line-height: 40px;
+.switch svg {
+  flex: none;
+  align-self: center;
+  margin: 0 4px 0 10px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
 }
 
-.sorts button:hover,
-.sorts [aria-pressed='true'] {
-  color: var(--ink);
-  text-decoration: underline 1px;
-  text-underline-offset: 4px;
+.switch button {
+  padding: 0 11px;
 }
+
+.switch [aria-pressed='false']:hover {
+  background: var(--field);
+}
+
+.switch [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Member list */
 
 .people ol {
-  margin-top: 6px;
+  margin-top: 16px;
   list-style: none;
 }
 
-.people li a {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) minmax(0, max-content);
-  column-gap: 8px;
+.people li {
+  display: flex;
   align-items: center;
-  min-height: 40px;
+}
+
+.people li i {
+  flex: none;
+  width: 58px;
+  color: var(--accent);
+}
+
+.starts-year:not(:first-child) {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--empty);
+}
+
+.people li a {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-height: 42px;
   color: inherit;
   text-decoration: none;
 }
 
-.people li i {
-  color: var(--accent);
+/* The same circle, in the same colour, as on the ring */
+.circle {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 3px solid;
+  border-radius: 50%;
 }
 
-.people li span {
+.name,
+.site {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Long addresses are cut short before names are */
+.name {
+  flex: none;
+  max-width: 80%;
+  font-size: 1.1em;
+}
+
+.site {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 15px;
 }
 
 .people li a:hover .name,
@@ -203,29 +295,19 @@ header p {
   font-weight: 700;
 }
 
-.site {
-  max-width: 42vw;
+.people [aria-current='true'] .circle {
+  border-color: var(--ink) !important; /* over the year's colour, which is set on the element */
+}
+
+.people li a:hover .site {
   color: var(--accent);
   text-decoration: underline 1px;
 }
 
-/* Notes and joining */
-
-.note {
-  margin-top: 14px;
-  color: var(--soft);
-  font-size: 16px;
-}
-
 footer {
   margin-top: 40px;
-}
-
-footer p {
-  max-width: 26em;
-  margin-top: 8px;
   color: var(--soft);
-  font-size: 16px;
+  font-size: 15px;
 }
 
 /* Placeholder members' pages */
@@ -284,10 +366,6 @@ footer p {
   }
 
   .people li a {
-    min-height: 34px;
-  }
-
-  .site {
-    max-width: 17vw;
+    min-height: 38px;
   }
 }

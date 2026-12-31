@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { byYear } from '../lib/loop.ts';
+import { byYear, numberYears } from '../lib/loop.ts';
 import { siteName, type Member } from '../lib/members.ts';
 
 interface Props {
@@ -13,52 +13,88 @@ interface Props {
   onQueryChange(query: string): void;
 }
 
-/** Ways to sort the list. The first is the default. */
-const SORTS = [
-  { label: 'when they joined', sort: (members: Member[]) => members },
-  { label: 'graduation year', sort: byYear },
-];
+/** The circle colours in styles.css, in the order the ring uses them. */
+const CIRCLES = ['var(--wine)', 'var(--pink)', 'var(--mustard)'];
 
-/** The search box and the list of members. Each row links to that person's site. */
+/** The search box, the sort switch and the list of members. Each row links to that person's site. */
 export default function MemberList({ members, matches, selected, query, onQueryChange }: Props) {
-  const [sorting, setSorting] = useState(SORTS[0]);
-  const shown = sorting.sort(members).filter(matches);
+  const [sortedByYear, setSortedByYear] = useState(false);
+  const shown = (sortedByYear ? byYear(members) : members).filter(matches);
+  const years = numberYears(members);
 
   return (
     <>
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Name, year or website"
-        aria-label="Find someone by name, program, graduation year or website"
-        autoComplete="off"
-        spellCheck={false}
-      />
-      <div className="sorts" role="group" aria-label="Sort the list">
-        <span>Sort by</span>
-        {SORTS.map((option) => (
+      <div className="controls">
+        <label className="search">
+          <SearchIcon />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Find someone"
+            aria-label="Find someone by name, program, graduation year or website"
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </label>
+        <div className="switch" role="group" aria-label="Sort the list">
+          <SortIcon />
           <button
-            key={option.label}
-            aria-pressed={option === sorting}
-            onClick={() => setSorting(option)}
+            aria-pressed={!sortedByYear}
+            aria-label="By when they joined"
+            title="Sort by when they joined"
+            onClick={() => setSortedByYear(false)}
           >
-            {option.label}
+            Joined
           </button>
-        ))}
+          <button
+            aria-pressed={sortedByYear}
+            aria-label="By graduation year"
+            title="Sort by graduation year"
+            onClick={() => setSortedByYear(true)}
+          >
+            Year
+          </button>
+        </div>
       </div>
-      <ol>
-        {shown.map((member) => (
-          <li key={member.id}>
-            <a href={member.website} aria-current={member === selected}>
-              <i>{member.graduationYear}</i>
-              <span className="name">{member.name}</span>
-              <span className="site">{siteName(member)}</span>
-            </a>
-          </li>
-        ))}
+      <ol className={sortedByYear ? 'by-year' : undefined}>
+        {shown.map((member, i) => {
+          const year = member.graduationYear;
+          const startsYear = sortedByYear && year !== shown[i - 1]?.graduationYear;
+          return (
+            <li key={member.id} className={startsYear ? 'starts-year' : undefined}>
+              {sortedByYear && <i aria-hidden={!startsYear}>{startsYear && year}</i>}
+              <a href={member.website} aria-current={member === selected}>
+                <span
+                  className="circle"
+                  style={{ borderColor: CIRCLES[years.get(year)! % CIRCLES.length] }}
+                />
+                <span className="name">{member.name}</span>
+                <span className="site">{siteName(member)}</span>
+              </a>
+            </li>
+          );
+        })}
       </ol>
       <p role="status">{shown.length === 0 && 'Nobody by that name. Yet.'}</p>
     </>
+  );
+}
+
+/** An arrow beside lines that get shorter. */
+function SortIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <path d="M4.5 3v13M1.5 13l3 3.5 3-3.5M10.5 4.5H19M10.5 10H16.5M10.5 15.5H14" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <circle cx="8.2" cy="8.2" r="5.7" />
+      <path d="M12.5 12.5 18 18" />
+    </svg>
   );
 }

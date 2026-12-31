@@ -1,11 +1,12 @@
 import type { Lens } from '../lib/lens.ts';
-import { TAU } from '../lib/loop.ts';
+import { numberYears, TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
-import { angleOf, slotCount, slotOf } from '../lib/slots.ts';
+import { slotCount, slotOf } from '../lib/slots.ts';
 
 /**
  * Draws the ring: a circle for each person, overlapping like a chain, with
- * their names around the outside. Empty circles fill the ring while it's small. Sizes are in units, with the ring's square
+ * their names around the outside. Empty circles fill the ring while it's small,
+ * with an invitation where a name would be. Sizes are in units, with the ring's square
  * UNITS wide. Angles are in radians, clockwise from the top.
  */
 
@@ -44,8 +45,9 @@ export interface Theme {
   circles: string[];
   /** Name colours, which do the same. */
   names: string[];
-  /** For circles that aren't anyone's yet. */
+  /** For circles that aren't anyone's yet, and the words beside them. */
   empty: string;
+  emptyName: string;
 }
 
 /** Where a circle goes. */
@@ -58,7 +60,19 @@ interface Spot {
   thicker: number;
 }
 
-const LARGEST_NAME = 21;
+const LARGEST_NAME = 22;
+const EMPTY_NAME = 13;
+const LARGEST_EMPTY_NAME = 18;
+/** Written beside the empty circles, in turn. */
+const INVITATIONS = [
+  'your name here',
+  'or here',
+  'you, perhaps',
+  'or a friend',
+  'still free',
+  'maybe yours',
+  'room for one more',
+];
 /** Largest size when not magnified. With only a few people there's room for more, which helps on phones. */
 const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
 /** How far names can reach from the centre, and how much farther when magnified. */
@@ -79,6 +93,7 @@ export function readTheme(canvas: HTMLCanvasElement): Theme {
     font: page.fontFamily,
     circles: [colour('--wine'), colour('--pink'), colour('--mustard')],
     empty: colour('--empty'),
+    emptyName: colour('--empty-name'),
     names: [colour('--name-a'), colour('--name-b')],
   };
 }
@@ -89,12 +104,18 @@ export function describePeople(
   theme: Theme,
   ring: Member[],
 ): Person[] {
+  const years = numberYears(ring);
+  return ring.map(({ name, graduationYear }) => ({
+    name,
+    nameWidth: widthOf(ctx, theme, name),
+    classIndex: years.get(graduationYear)!,
+  }));
+}
+
+/** Width of some text at a font size of 1. */
+function widthOf(ctx: CanvasRenderingContext2D, theme: Theme, text: string) {
   ctx.font = `500 100px ${theme.font}`;
-  let classIndex = 0;
-  return ring.map(({ name, graduationYear }, i) => {
-    if (i > 0 && graduationYear !== ring[i - 1].graduationYear) classIndex++;
-    return { name, nameWidth: ctx.measureText(name).width / 100, classIndex };
-  });
+  return ctx.measureText(text).width / 100;
 }
 
 /** Radius of the ring, and of each circle on it. */
@@ -123,18 +144,20 @@ export function drawRing(ctx: CanvasRenderingContext2D, theme: Theme, frame: Rin
   drawNames(ctx, theme, frame, spots);
 }
 
+/** Who has each circle: the index in `people` for every slot that's taken. */
+const ownersOf = (people: Person[]) => new Map(people.map((_, i) => [slotOf(i, people.length), i]));
+
 function placeCircles({ people, lens, turn }: RingFrame): Spot[] {
   const slots = slotCount(people.length);
   const { ring, circle } = ringSize(slots);
-  const magnified = slots > 60;
   return Array.from({ length: slots }, (_, slot) => {
     const place = (slot * TAU) / slots;
     const angle = lens.out(place) + turn;
     return {
       angle,
       ...pointAt(ring, angle),
-      radius: magnified ? circle * (1 + 0.2 * lens.swell(place)) : circle,
-      thicker: magnified ? Math.min(2.6, Math.sqrt(lens.zoom(place))) : 1,
+      radius: circle * (1 + 0.2 * lens.swell(place)),
+      thicker: Math.min(2.6, Math.sqrt(lens.zoom(place))),
     };
   });
 }
@@ -147,7 +170,7 @@ function drawCircles(
 ) {
   const { ring, circle } = ringSize(spots.length);
   const { line, gap } = lineSize(spots.length);
-  const owners = new Map(people.map((_, i) => [slotOf(i, people.length), i]));
+  const owners = ownersOf(people);
   const searching = matches.includes(false);
 
   const outline = ({ x, y, radius }: Spot, colour: string, width: number) => {
@@ -240,21 +263,28 @@ function drawNames(
   { people, matches, selected, lens }: RingFrame,
   spots: Spot[],
 ) {
-  const count = people.length;
   const gap = TAU / spots.length;
   const { ring, circle } = ringSize(spots.length);
   const start = ring + circle + 10;
-  const resting = Math.min(largestRestingName(count), gap * start * 0.8);
+  const room = gap * start;
+  const owners = ownersOf(people);
+  const searching = matches.includes(false);
 
   ctx.textBaseline = 'middle';
-  people.forEach(({ name, nameWidth, classIndex }, i) => {
-    const place = angleOf(i, count);
+  spots.forEach(({ angle, radius }, slot) => {
+    const owner = owners.get(slot);
+    const person = owner === undefined ? undefined : people[owner];
+    const text = person?.name ?? INVITATIONS[slot % INVITATIONS.length];
+    const width = person?.nameWidth ?? widthOf(ctx, theme, text);
+
+    const place = slot * gap;
     const swell = lens.swell(place);
-    const { angle, radius } = spots[slotOf(i, count)];
+    const resting = Math.min(person ? largestRestingName(people.length) : EMPTY_NAME, room * 0.8);
+    const largest = person ? LARGEST_NAME : LARGEST_EMPTY_NAME;
     const size = Math.min(
-      resting + (LARGEST_NAME - resting) * swell,
-      gap * lens.zoom(place) * start * 0.93,
-      (NAME_LIMIT + NAME_LIMIT_EXTRA * swell - start) / nameWidth,
+      resting + (largest - resting) * swell,
+      room * lens.zoom(place) * 0.93,
+      (NAME_LIMIT + NAME_LIMIT_EXTRA * swell - start) / width,
     );
     const { x, y } = pointAt(start + radius - circle, angle);
     // Names on the left half are turned around, so none are upside down.
@@ -264,10 +294,17 @@ function drawNames(
     ctx.translate(x, y);
     ctx.rotate(angle - Math.PI / 2 + (flipped ? Math.PI : 0));
     ctx.textAlign = flipped ? 'right' : 'left';
-    ctx.font = `${i === selected ? 700 : 500} ${size.toFixed(2)}px ${theme.font}`;
-    ctx.fillStyle = i === selected ? theme.ink : theme.names[classIndex % theme.names.length];
-    ctx.globalAlpha = matches[i] ? 1 : FADED;
-    ctx.fillText(name, 0, 0);
+    if (person) {
+      const picked = owner === selected;
+      ctx.font = `${picked ? 700 : 500} ${size.toFixed(2)}px ${theme.font}`;
+      ctx.fillStyle = picked ? theme.ink : theme.names[person.classIndex % theme.names.length];
+      ctx.globalAlpha = matches[owner!] ? 1 : FADED;
+    } else {
+      ctx.font = `italic 500 ${size.toFixed(2)}px ${theme.font}`;
+      ctx.fillStyle = theme.emptyName;
+      ctx.globalAlpha = searching ? 0.4 : 1;
+    }
+    ctx.fillText(text, 0, 0);
     ctx.restore();
   });
 }

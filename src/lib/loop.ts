@@ -33,6 +33,12 @@ export function byYear(members: Member[]) {
   return [...members].sort((a, b) => a.graduationYear - b.graduationYear);
 }
 
+/** Numbers the graduation years in the ring from 0, earliest first. The page gives each its own colour. */
+export function numberYears(members: Member[]) {
+  const years = new Set(byYear(members).map((member) => member.graduationYear));
+  return new Map([...years].map((year, i) => [year, i]));
+}
+
 /**
  * Finds who joined just after (1) or before (-1) a member, wrapping around at the ends.
  * Someone who has left (active: false, or a placeholder that is no longer needed) is
