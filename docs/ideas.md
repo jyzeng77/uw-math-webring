@@ -42,3 +42,4 @@ Suggestions from Claude, kept for later. **None of these are decided.** If one g
 
 - Try the page with a screen reader and on an older phone.
 - Run the tests automatically on pull requests.
+- Add Prettier and ESLint, so the formatting stays consistent and common mistakes are caught.

@@ -88,13 +88,20 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 
 | Where | What |
 | --- | --- |
-| `src/App.tsx` | The page |
-| `src/components/Ring.tsx` | Draws the loop |
+| `src/main.tsx` | Starts the page, and picks between the homepage and a placeholder's page |
+| `src/site.ts` | Site name, byline and the How to join address |
+| `src/App.tsx` | The homepage: what's selected, what's searched for, and the layout |
+| `src/components/` | The pieces of the page, one per file |
+| `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The loop: its place on the page, its movement and clicks, and its drawing |
+| `src/styles.css` | All the styles, and the colours the loop uses |
 | `src/lib/loop.ts` | Loop shape and ring order |
-| `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
+| `src/data/members.json` | The members |
+| `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
+| `server/navigation.ts` | `/next` and `/prev` |
+| `server/worker.ts`, `vite.config.ts` | Connect `/next` and `/prev` to Cloudflare, and to the local site |
 | `scripts/join.ts`, `.github/workflows/join.yml` | Turns approved join requests into members |
-| `server/` | `/next` and `/prev`, Cloudflare adapter |
+| `tests/` | One file for each part, with shared made-up members in `helpers.ts` |
 | [docs/decisions.md](./decisions.md) | What's decided, what's still open |
 | [docs/ideas.md](./ideas.md) | Suggestions, not decided |
 | [TODO.md](../TODO.md) | What's left before launch |
