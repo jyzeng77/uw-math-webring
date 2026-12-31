@@ -73,13 +73,13 @@ export default function MemberList({ members, matches, selected, query, onQueryC
           const startsYear = sortedByYear && year !== shown[i - 1]?.graduationYear;
           return (
             <li key={member.id} className={startsYear ? 'starts-year' : undefined}>
-              <i>{(startsYear || !sortedByYear) && year}</i>
               <a href={member.website} aria-current={member === selected}>
                 <span
                   className="circle"
                   style={{ borderColor: CIRCLES[years.get(year)! % CIRCLES.length] }}
                 />
                 <span className="name">{member.name}</span>
+                <span className="year">{(startsYear || !sortedByYear) && year}</span>
                 <span className="site">{siteName(member)}</span>
               </a>
             </li>
