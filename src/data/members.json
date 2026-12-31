@@ -1,16 +1,3 @@
 {
-  "members": [
-    {"id": "demo-maya", "name": "Maya Lindqvist", "website": "https://example.com/#maya", "program": "Pure Math", "graduationYear": 2028, "sample": true, "active": true},
-    {"id": "demo-tobi", "name": "Tobi Adeyemi", "website": "https://example.com/#tobi", "program": "Statistics", "graduationYear": 2027, "sample": true, "active": true},
-    {"id": "demo-clara", "name": "Clara Voss", "website": "https://example.com/#clara", "program": "Data Science", "graduationYear": 2021, "sample": true, "active": true},
-    {"id": "demo-jun", "name": "Jun Harada", "website": "https://example.com/#jun", "program": "Applied Math", "graduationYear": 2029, "sample": true, "active": true},
-    {"id": "demo-priya", "name": "Priya Nambiar", "website": "https://example.com/#priya", "program": "Actuarial Science", "graduationYear": 2027, "sample": true, "active": true},
-    {"id": "demo-felix", "name": "Felix Oduya", "website": "https://example.com/#felix", "program": "Mathematical Finance", "graduationYear": 2019, "sample": true, "active": true},
-    {"id": "demo-hana", "name": "Hana Petrov", "website": "https://example.com/#hana", "program": "Pure Math", "graduationYear": 2030, "sample": true, "active": true},
-    {"id": "demo-leo", "name": "Leo Castellan", "website": "https://example.com/#leo", "program": "Data Science", "graduationYear": 2028, "sample": true, "active": true},
-    {"id": "demo-noor", "name": "Noor Rahimi", "website": "https://example.com/#noor", "program": "Statistics", "graduationYear": 2023, "sample": true, "active": true},
-    {"id": "demo-sam", "name": "Sam Whitlock", "website": "https://example.com/#sam", "program": "Computational Math", "graduationYear": 2027, "sample": true, "active": true},
-    {"id": "demo-ines", "name": "Ines Moreau", "website": "https://example.com/#ines", "program": "Combinatorics and Optimization", "graduationYear": 2029, "sample": true, "active": true},
-    {"id": "demo-arjun", "name": "Arjun Belle", "website": "https://example.com/#arjun", "program": "Applied Math", "graduationYear": 2016, "sample": true, "active": true}
-  ]
+  "members": []
 }

@@ -9,7 +9,7 @@
 }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.45 Jost, "Century Gothic", sans-serif; overflow-x: clip; }
-h1, h2, p, ol { margin: 0; padding: 0; }
+h1, p, ol { margin: 0; padding: 0; }
 a { color: inherit; text-decoration: underline 2px var(--pink); text-underline-offset: 4px; }
 button, input { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
 button { cursor: pointer; }
@@ -40,12 +40,8 @@ h1 { font-size: clamp(25px, 7.1vw, 42px); font-weight: 600; line-height: 1.1; }
 .people [aria-current=true] .name { font-weight: 500; }
 .empty { font-size: 40px; }
 .note { margin-top: 14px; font-size: 16px; }
-h2 { margin-top: 52px; font-size: 26px; font-weight: 500; }
-h2 ~ p { max-width: 34em; margin-top: 8px; }
-h2 ~ .embed { margin-top: 20px; }
-.copy { min-height: 44px; font-weight: 500; text-decoration: underline 2px var(--pink); text-underline-offset: 4px; }
-pre { overflow-x: auto; font-size: 14px; }
-h2 ~ .qed { width: 14px; height: 14px; margin: 40px 0 0 auto; background: var(--ink); }
+.nobody { margin-top: 44px; }
+.join { margin-top: 40px; font-size: 19px; font-weight: 500; }
 
 @media (min-width: 860px) {
   main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 72px; padding-top: 44px; }

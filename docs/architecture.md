@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** testing on a temporary address, not launched. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
+**Status:** testing on a temporary address, not launched. There are no members yet. This is a student project, not affiliated with the University of Waterloo.
 
 How the project is organized and the mechanics of how each part works together.
 
@@ -26,6 +26,7 @@ This describes the current build. Anything not listed under [Decided](./decision
   | The only active member | Their own site |
   | An unknown ID | A 404 page linking to the webring |
 
+- **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add.
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Search:** text, or an interval of years such as `[2027, 2029)`.
@@ -62,7 +63,7 @@ Edit `src/data/members.json`, run `npm test`, then push to `main`.
 - `graduationYear` can be the year they expect to finish.
 - When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break.
 
-To get someone's links, select them on the site and use "Copy the HTML" under Join. Do this on the real domain, since the links use whatever address the page is on.
+Then reply to their issue with their `id`. They put it into the links in [How to join](../README.md#how-to-join). When the site moves to its real domain, update the addresses there too.
 
 ## Deploy
 

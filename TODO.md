@@ -7,18 +7,18 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 - [x] Merge `knot-redesign` into `main`
 - [ ] Choose a permanent domain, before anyone installs their links
 - [x] Set up Cloudflare on a temporary address
-- [ ] Move to the real domain and check `/next` and `/prev` there
-- [ ] Replace the sample members with real ones
+- [ ] Move to the real domain, check `/next` and `/prev` there, and update the addresses in the README
+- [x] Remove the sample members
+- [ ] Add the first real members
 
 ## At launch
 
-- [ ] Check the files and commit history for anything private, then make the repo public. Students can't open the join form until then.
+- [ ] Check the files and commit history for anything private, then make the repo public. Students can't open the README or the join form until then.
 - [ ] Test the join form. It only appears once it is on `main`.
-- [ ] Link the form from the site
+- [x] Link to how to join from the site
 
 Docs we could write:
 
-- [ ] `JOINING.md`, for members
 - [ ] `MAINTAINING.md`, for whoever runs the webring
 - [ ] `LICENSE`
 - [ ] A privacy note

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleNavigation, resolveNeighbor } from '../server/navigation';
 import { arrange, heightAt } from '../src/lib/loop';
-import { registry, validateRegistry, type Member, type Registry } from '../src/lib/members';
+import { validateRegistry, type Member, type Registry } from '../src/lib/members';
 import { matcher } from '../src/lib/search';
 
 const date = new Date('2026-12-29T12:00:00Z');
@@ -65,15 +65,15 @@ test('rings of zero and one', () => {
   assert.equal(resolveNeighbor({ members: [left] }, 'b', 'next', date), null);
 });
 test('unknown and malformed ids get a 404; other paths pass through', () => {
-  for (const path of ['/next/nobody', '/next/', '/next/a/b', '/prev/%3Cscript%3E']) assert.equal(handleNavigation(request(path), registry)?.status, 404);
-  assert.equal(handleNavigation(request('/'), registry), null);
+  for (const path of ['/next/nobody', '/next/', '/next/a/b', '/prev/%3Cscript%3E']) assert.equal(handleNavigation(request(path), crowd(3))?.status, 404);
+  assert.equal(handleNavigation(request('/'), crowd(3)), null);
 });
 test('redirects are temporary and uncacheable; HEAD has no body', async () => {
-  const response = handleNavigation(request('/next/demo-maya'))!;
+  const data = crowd(3), response = handleNavigation(request('/next/p0'), data)!;
   assert.equal(response.status, 302); assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.equal(response.headers.get('Location'), resolveNeighbor(registry, 'demo-maya', 'next')?.website);
-  assert.equal(await handleNavigation(request('/next/invalid', 'HEAD'))!.text(), '');
-  assert.equal(handleNavigation(request('/next/demo-maya', 'POST'))?.status, 405);
+  assert.equal(response.headers.get('Location'), resolveNeighbor(data, 'p0', 'next')?.website);
+  assert.equal(await handleNavigation(request('/next/invalid', 'HEAD'), data)!.text(), '');
+  assert.equal(handleNavigation(request('/next/p0', 'POST'), data)?.status, 405);
 });
 test('registry rejects unsafe URLs, duplicate ids and bad years', () => {
   assert.throws(() => validateRegistry({ members: [{ ...person('a'), website: 'javascript:alert(1)' }] }));
@@ -87,11 +87,11 @@ test('search takes text or an interval of years', () => {
   assert.deepEqual(years('2028'), [2028]);
   assert.ok(matcher('PURE')(person('a'))); assert.ok(!matcher('zzz')(person('a')));
 });
-test('deployment adapter handles redirects and passes other requests to assets', async () => {
+test('deployment adapter answers ring links itself and passes other requests to assets', async () => {
   const { default: worker } = await import('../server/worker');
   let assetRequests = 0;
   const env = { ASSETS: { fetch: async () => { assetRequests++; return new Response('assets'); } } };
-  assert.equal((await worker.fetch(request('/next/demo-maya'), env)).status, 302);
+  assert.equal((await worker.fetch(request('/next/nobody'), env)).status, 404);
   assert.equal(assetRequests, 0);
   assert.equal(await (await worker.fetch(request('/'), env)).text(), 'assets');
 });

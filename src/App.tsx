@@ -7,32 +7,32 @@ import { matcher } from './lib/search';
 const loop = arrange(registry.members.filter(member => member.active));
 const { ring } = loop, n = ring.length;
 
+const join = <>
+  <p className="join"><a href="https://github.com/jyzeng77/uw-math-webring#how-to-join">How to join</a></p>
+  <p className="soft note">A student project, not affiliated with the University of Waterloo.</p>
+</>;
+
 export default function App() {
   const [goal, setGoal] = useState(0);
   const [equation, setEquation] = useState(`Keep adding 1. After ${n - 1} comes 0.`);
   const [query, setQuery] = useState('');
-  const [copied, setCopied] = useState('');
   const matches = useMemo(() => ring.map(matcher(query)), [query]);
 
-  if (!n) return <main><section><h1>Waterloo Math Ring</h1><p className="soft">No one is in the ring yet.</p></section></main>;
+  if (!n) return <main>
+    <section>
+      <h1>Waterloo Math Ring</h1>
+      <p className="soft tagline">Technically a cyclic group.</p>
+      <p className="nobody">No one is in the ring yet.</p>
+      {join}
+    </section>
+  </main>;
 
   const at = mod(goal, n), member = ring[at], firstName = member.name.split(' ')[0];
-  const select = (next: number, text: string) => { setGoal(next); setEquation(text); setCopied(''); };
+  const select = (next: number, text: string) => { setGoal(next); setEquation(text); };
   const step = (by: 1 | -1) => select(goal + by, `${at} ${by > 0 ? '+' : '−'} 1 ≡ ${mod(at + by, n)} (mod ${n})`);
   const pick = (index: number) => {
     const ahead = mod(index - at, n);
     select(goal + (ahead > n / 2 ? ahead - n : ahead), '');
-  };
-
-  const origin = window.location.origin;
-  const links = `<nav aria-label="Waterloo Math Ring">
-  <a href="${origin}/prev/${member.id}">previous</a>,
-  <a href="${origin}/">math ring</a>,
-  <a href="${origin}/next/${member.id}">next</a>
-</nav>`;
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(links); setCopied('Copied'); }
-    catch { setCopied('Select the HTML below to copy it'); }
   };
 
   return <main>
@@ -60,14 +60,7 @@ export default function App() {
       </ol>
       {!matches.some(Boolean) && <p className="empty" role="status"><span aria-hidden="true">∅</span><span className="hidden">No one matches</span></p>}
       {ring.some(person => person.sample) && <p className="soft note">Everyone here is made up.</p>}
-
-      <h2>Join</h2>
-      <p>Members put three links on their site. The links never need changing, even when people join or leave. These are {firstName}’s:</p>
-      <p className="embed"><a href={`/prev/${member.id}`}>previous</a>, <a href="/">math ring</a>, <a href={`/next/${member.id}`}>next</a></p>
-      <p><button className="copy" onClick={copy}>Copy the HTML</button> <span className="soft" role="status">{copied}</span></p>
-      {copied.startsWith('Select') && <pre tabIndex={0}>{links}</pre>}
-      <p className="soft note">A student project, not affiliated with the University of Waterloo.</p>
-      <p className="qed" aria-hidden="true" />
+      {join}
     </section>
   </main>;
 }
