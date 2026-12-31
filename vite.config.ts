@@ -1,21 +1,26 @@
-import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 import { handleNavigation } from './server/navigation.ts';
-const navigation: Plugin = {
-  name: 'webring-navigation',
-  configureServer(server) { server.middlewares.use(async (req,res,next) => {
-    const response = handleNavigation(new Request(new URL(req.url ?? '/', 'http://localhost'), {method:req.method}));
-    if (!response) return next();
-    res.statusCode = response.status;
-    response.headers.forEach((value,key) => res.setHeader(key,value));
-    res.end(await response.text());
-  }); },
-  configurePreviewServer(server) { server.middlewares.use(async (req,res,next) => {
-    const response = handleNavigation(new Request(new URL(req.url ?? '/', 'http://localhost'), {method:req.method}));
-    if (!response) return next();
-    res.statusCode = response.status;
-    response.headers.forEach((value,key) => res.setHeader(key,value));
-    res.end(await response.text());
-  }); }
+
+/** Answers ring links the way the deployed Worker does, by translating to and from Node's requests. */
+const answerRingLinks: Connect.NextHandleFunction = async (req, res, next) => {
+  const url = new URL(req.url ?? '/', 'http://localhost');
+  const response = handleNavigation(new Request(url, { method: req.method }));
+  if (!response) return next();
+
+  res.statusCode = response.status;
+  response.headers.forEach((value, key) => res.setHeader(key, value));
+  res.end(await response.text());
 };
-export default defineConfig({plugins:[react(),navigation],build:{outDir:'dist/client'}});
+
+/** Makes /next and /prev work in `npm run dev` and `npm run preview`. */
+const ringLinks: Plugin = {
+  name: 'webring-navigation',
+  configureServer: (server) => void server.middlewares.use(answerRingLinks),
+  configurePreviewServer: (server) => void server.middlewares.use(answerRingLinks),
+};
+
+export default defineConfig({
+  plugins: [react(), ringLinks],
+  build: { outDir: 'dist/client' },
+});

@@ -1,6 +1,11 @@
 {
-  "name":"uw-math-webring",
-  "main":"dist/server/index.js",
-  "compatibility_date":"2026-11-01",
-  "assets":{"directory":"./dist/client","binding":"ASSETS","run_worker_first":["/next/*","/prev/*"],"not_found_handling":"single-page-application"}
+  "name": "uw-math-webring",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": ["/next/*", "/prev/*"],
+    "not_found_handling": "single-page-application",
+  },
 }

@@ -1,12 +1,25 @@
 import type { Member } from './members.ts';
 
-/** Plain text, or an interval of graduation years: [2027, 2029], (2027, 2029] and so on. */
+/** An interval of years, such as [2027, 2029). Captures the opening bracket, both years and the closing bracket. */
+const INTERVAL = /^([[(])\s*(\d{4})\s*,\s*(\d{4})\s*([\])])$/;
+
+/**
+ * Turns what someone typed into a test for each member. It can be plain text, or
+ * an interval of graduation years where, as in math, square brackets include the
+ * year and round ones don't. An empty search matches everyone.
+ */
 export function matcher(query: string): (member: Member) => boolean {
-  const q = query.trim();
-  const interval = q.match(/^([[(])\s*(\d{4})\s*,\s*(\d{4})\s*([\])])$/);
+  const text = query.trim().toLowerCase();
+
+  const interval = text.match(INTERVAL);
   if (interval) {
     const [, open, from, to, close] = interval;
-    return ({ graduationYear: y }) => (open === '[' ? y >= +from : y > +from) && (close === ']' ? y <= +to : y < +to);
+    // Years are whole numbers, so leaving one out is the same as moving by one.
+    const first = open === '[' ? Number(from) : Number(from) + 1;
+    const last = close === ']' ? Number(to) : Number(to) - 1;
+    return ({ graduationYear }) => graduationYear >= first && graduationYear <= last;
   }
-  return m => `${m.name} ${m.program} ${m.graduationYear}`.toLowerCase().includes(q.toLowerCase());
+
+  return ({ name, program, graduationYear }) =>
+    `${name} ${program} ${graduationYear}`.toLowerCase().includes(text);
 }

@@ -5,49 +5,238 @@
   --paper: light-dark(#fff, #000);
   --ink: light-dark(#000, #fff);
   --soft: light-dark(#666, #a3a3a3);
-  --pink: #f03ca8;
+  --pink: #f03ca8; /* also read by src/components/drawRing.ts */
 }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.45 Jost, "Century Gothic", sans-serif; overflow-x: clip; }
-h1, p, ol { margin: 0; padding: 0; }
-a { color: inherit; text-decoration: underline 2px var(--pink); text-underline-offset: 4px; }
-button, input { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.soft { color: var(--soft); }
-.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-main { max-width: 1120px; margin: auto; padding: 24px 20px 72px; }
+/* Base */
 
-h1 { font-size: clamp(25px, 7.1vw, 42px); font-weight: 600; line-height: 1.1; }
-.tagline { margin-top: 6px; }
-.ring { display: block; width: 100%; height: clamp(300px, min(82vw, 50vh), 500px); color: var(--soft); touch-action: pan-y; cursor: grab; }
-.ring:active { cursor: grabbing; }
-.stepper { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; text-align: center; }
-.stepper button { height: 56px; font-size: 28px; font-weight: 500; }
-.stepper button:hover { color: var(--pink); }
-.member { min-height: 75px; font-size: 24px; font-weight: 500; line-height: 1.25; }
-.member span { display: block; font-size: 17px; font-weight: 400; }
-.visit { display: block; width: max-content; max-width: 100%; margin: 10px auto 0; padding: 8px 4px; font-size: 19px; font-weight: 500; }
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 
-.people { margin-top: 44px; }
-.people input { width: 100%; height: 48px; border-bottom: 1px solid var(--ink); }
-.people input::placeholder { color: var(--soft); opacity: 1; }
-.people ol { margin-top: 10px; list-style: none; }
-.people li a { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; width: 100%; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
-.people li a:hover .name, .people [aria-current=true] .name { text-decoration: underline 3px var(--pink); text-underline-offset: 5px; }
-.people [aria-current=true] .name { font-weight: 500; }
-.empty { font-size: 40px; }
-.note { margin-top: 14px; font-size: 16px; }
-.nobody { margin-top: 44px; }
-.join { margin-top: 40px; font-size: 19px; font-weight: 500; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 18px/1.45 Jost,
+    'Century Gothic',
+    sans-serif;
+  overflow-x: clip;
+}
 
-.placeholder { max-width: 640px; }
-.placeholder p { margin-top: 24px; }
-.placeholder nav { margin-top: 44px; }
+h1,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline 2px var(--pink);
+  text-underline-offset: 4px;
+}
+
+button,
+input {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Page */
+
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 24px 20px 72px;
+}
+
+h1 {
+  font-size: clamp(25px, 7.1vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tagline {
+  margin-top: 6px;
+}
+
+/* The loop and whoever is selected */
+
+.ring {
+  display: block;
+  width: 100%;
+  height: clamp(300px, min(82vw, 50vh), 500px);
+  color: var(--soft);
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.ring:active {
+  cursor: grabbing;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  text-align: center;
+}
+
+.stepper button {
+  height: 56px;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.stepper button:hover {
+  color: var(--pink);
+}
+
+.member {
+  min-height: 75px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.member span {
+  display: block;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.visit {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 8px 4px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Search and member list */
+
+.people {
+  margin-top: 44px;
+}
+
+.people input {
+  width: 100%;
+  height: 48px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.people input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.people ol {
+  margin-top: 10px;
+  list-style: none;
+}
+
+.people li a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.people li a:hover .name,
+.people [aria-current='true'] .name {
+  text-decoration: underline 3px var(--pink);
+  text-underline-offset: 5px;
+}
+
+.people [aria-current='true'] .name {
+  font-weight: 500;
+}
+
+.empty {
+  font-size: 40px;
+}
+
+/* Notes and joining */
+
+.note {
+  margin-top: 14px;
+  font-size: 16px;
+}
+
+.nobody {
+  margin-top: 44px;
+}
+
+.join {
+  margin-top: 40px;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* Placeholder members' pages */
+
+.placeholder {
+  max-width: 640px;
+}
+
+.placeholder p {
+  margin-top: 24px;
+}
+
+.placeholder nav {
+  margin-top: 44px;
+}
+
+/* Two columns on wide screens, with the loop staying in view beside the list */
 
 @media (min-width: 860px) {
-  main:not(.placeholder) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 72px; padding-top: 44px; }
-  .figure { position: sticky; top: 32px; align-self: start; }
-  .people { margin-top: 0; }
+  main:not(.placeholder) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: 72px;
+    padding-top: 44px;
+  }
+
+  .figure {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+
+  .people {
+    margin-top: 0;
+  }
 }

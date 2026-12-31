@@ -24,6 +24,12 @@ defaults:
 env:
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
+  # Who the commits are from. Git reads the first four by itself.
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  CO_AUTHOR: 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>'
 
 jobs:
   approved:
@@ -57,10 +63,8 @@ jobs:
           WEBSITE: ${{ steps.add.outputs.website }}
         run: |
           branch="join/$ISSUE"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -B "$branch"
-          git commit -m "Add $ID (#$ISSUE)" -m 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>' src/data/members.json
+          git commit -m "Add $ID (#$ISSUE)" -m "$CO_AUTHOR" src/data/members.json
           git push --force origin "$branch"
           title="Add $ID (#$ISSUE)"
           body="From the join request in #$ISSUE.
@@ -102,8 +106,6 @@ jobs:
       - name: Bring other open join requests up to date
         run: |
           # Each one adds a line at the end of the same file, so they would conflict otherwise.
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           pulls=$(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository \
             --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("join/"))) | "\(.number):\(.headRefName)"')
           for entry in $pulls; do
@@ -116,7 +118,7 @@ jobs:
               continue
             fi
             title="Add $id (#${branch#join/})"
-            git commit -m "$title" -m 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>' src/data/members.json
+            git commit -m "$title" -m "$CO_AUTHOR" src/data/members.json
             git push --force origin "$branch"
             gh api -X PATCH "repos/$GH_REPO/pulls/$pull" -f title="$title" --silent
           done
