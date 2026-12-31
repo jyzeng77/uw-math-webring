@@ -28,7 +28,7 @@ This describes the current build. Anything not listed under [Decided](./decision
   | An unknown ID | A 404 page linking to the webring |
 
 - **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [added by GitHub Actions](#add-or-remove-a-member).
-- **Placeholders:** `x`, `y` and `z` are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
+- **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. Placement and search only look at the year.

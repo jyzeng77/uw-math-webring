@@ -28,7 +28,7 @@ export default function App() {
     </section>
   </main>;
 
-  const at = mod(goal, n), member = ring[at], firstName = member.name.split(' ')[0];
+  const at = mod(goal, n), member = ring[at], firstName = member.sample ? member.name : member.name.split(' ')[0];
   const select = (next: number, text: string) => { setGoal(next); setEquation(text); };
   const step = (by: 1 | -1) => select(goal + by, `${at} ${by > 0 ? '+' : '−'} 1 ≡ ${mod(at + by, n)} (mod ${n})`);
   const pick = (index: number) => {
@@ -60,7 +60,7 @@ export default function App() {
         </li>)}
       </ol>
       {!matches.some(Boolean) && <p className="empty" role="status"><span aria-hidden="true">∅</span><span className="hidden">No one matches</span></p>}
-      {ring.some(person => person.sample) && <p className="soft note">x, y and z are placeholders until more people join.</p>}
+      {ring.some(person => person.sample) && <p className="soft note">The placeholders will leave once more people join.</p>}
       {join}
     </section>
   </main>;

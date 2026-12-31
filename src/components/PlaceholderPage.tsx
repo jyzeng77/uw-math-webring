@@ -2,9 +2,9 @@ import type { Placeholder } from '../data/placeholders';
 import Join from './Join';
 
 /** A placeholder member's own page, with the same three links every member adds to their site. */
-export default function PlaceholderPage({ id, opening }: Placeholder) {
+export default function PlaceholderPage({ id, name, opening }: Placeholder) {
   return <main className="placeholder">
-    <title>{`${id} · Waterloo Math Ring`}</title>
+    <title>{`${name} · Waterloo Math Ring`}</title>
     <h1>{opening}</h1>
     <p>This page is a placeholder. If you study math at Waterloo, or used to, join the ring and put your own website here instead.</p>
     <Join />

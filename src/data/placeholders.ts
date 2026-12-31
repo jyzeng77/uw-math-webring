@@ -7,7 +7,7 @@ export interface Placeholder extends Member {
 
 const placeholder = (id: string, graduationYear: number, opening: string): Placeholder => ({
   // The page is on this site, so the address has no domain to update when the site moves.
-  id, name: id, website: `/${id}`, program: 'This could be you', graduationYear, graduationTerm: 'spring', sample: true, active: true, opening,
+  id, name: `Placeholder ${id.toUpperCase()}`, website: `/${id}`, program: 'This could be you', graduationYear, graduationTerm: 'spring', sample: true, active: true, opening,
 });
 
 /**
