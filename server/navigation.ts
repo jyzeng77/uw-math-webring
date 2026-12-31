@@ -1,15 +1,16 @@
 import { registry, type Registry } from '../src/lib/members.ts';
-import { arrange } from '../src/lib/loop.ts';
+import { arrange, inRing } from '../src/lib/loop.ts';
 
 /**
- * Finds who comes after or before a member. Someone who has left (active: false)
- * is slotted back in only for this lookup, so links still on their site lead to
- * the people who would be beside them.
+ * Finds who comes after or before a member. Someone who has left (active: false,
+ * or a placeholder that is no longer needed) is slotted back in only for this
+ * lookup, so links still on their site lead to the people who would be beside them.
  */
 export function resolveNeighbor(data: Registry, id: string, direction: 'next' | 'prev', date = new Date()) {
   const source = data.members.find(member => member.id === id);
   if (!source) return null;
-  const { ring } = arrange(data.members.filter(member => member.active || member === source), date);
+  const current = inRing(data.members);
+  const { ring } = arrange(current.includes(source) ? current : [...current, source], date);
   if (ring.length === 1) return source.active ? source : null;
   return ring[(ring.indexOf(source) + (direction === 'next' ? 1 : -1) + ring.length) % ring.length];
 }

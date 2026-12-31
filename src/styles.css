@@ -43,8 +43,12 @@ h1 { font-size: clamp(25px, 7.1vw, 42px); font-weight: 600; line-height: 1.1; }
 .nobody { margin-top: 44px; }
 .join { margin-top: 40px; font-size: 19px; font-weight: 500; }
 
+.placeholder { max-width: 640px; }
+.placeholder p { margin-top: 24px; }
+.placeholder nav { margin-top: 44px; }
+
 @media (min-width: 860px) {
-  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 72px; padding-top: 44px; }
+  main:not(.placeholder) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 72px; padding-top: 44px; }
   .figure { position: sticky; top: 32px; align-self: start; }
   .people { margin-top: 0; }
 }

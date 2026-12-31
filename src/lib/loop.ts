@@ -26,6 +26,15 @@ export function yearHeight(year: number, graduated: number) {
     : -0.5 - (year - graduated - 1) ** 0.62 * 0.55;
 }
 
+/** With this many real members, the placeholders leave. */
+export const ENOUGH = 5;
+
+/** Who is in the ring now: active members, plus placeholders until there are enough real people. */
+export function inRing(members: Member[]) {
+  const active = members.filter(member => member.active), real = active.filter(member => !member.sample);
+  return real.length >= ENOUGH ? real : active;
+}
+
 /** Split picks so neighbouring peaks (or dips) differ gradually. */
 const spread = <T,>(items: T[]) => [...items.filter((_, i) => i % 2 === 0), ...items.filter((_, i) => i % 2 === 1).reverse()];
 
@@ -59,7 +68,8 @@ export function arrange(members: Member[], date = new Date()): Loop {
       const drop = (from.height - height) / (from.height - to.height);
       const along = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * drop))) / Math.PI;
       const gap = Math.min(1 - along, ...swings[swing].map(other => Math.abs(other.along - along)));
-      if (gap > best.gap) best = { gap, swing, along };
+      // Ties go to the first swing. Rounding differs between browsers and the server, so near-equal counts as a tie.
+      if (gap > best.gap + 1e-9) best = { gap, swing, along };
     });
     swings[best.swing].push({ member, along: best.along });
   }

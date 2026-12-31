@@ -1,4 +1,5 @@
 import data from '../data/members.json' with { type: 'json' };
+import { placeholders } from '../data/placeholders.ts';
 
 /** Winter is January to April, spring is May to August, fall is September to December. */
 export const terms = ['winter', 'spring', 'fall'] as const;
@@ -34,4 +35,5 @@ export function validateRegistry(value: Registry): Registry {
   return value;
 }
 
-export const registry = validateRegistry(data as Registry);
+/** Everyone in the member file, plus the placeholders. */
+export const registry: Registry = { members: [...validateRegistry(data as Registry).members, ...placeholders] };

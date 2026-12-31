@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
+import Join from './components/Join';
 import Ring from './components/Ring';
-import { arrange, mod } from './lib/loop';
+import { arrange, inRing, mod } from './lib/loop';
 import { registry } from './lib/members';
 import { matcher } from './lib/search';
 
-const loop = arrange(registry.members.filter(member => member.active));
+const loop = arrange(inRing(registry.members));
 const { ring } = loop, n = ring.length;
 
 const join = <>
-  <p className="join"><a href="https://github.com/jyzeng77/uw-math-webring#how-to-join">How to join</a></p>
+  <Join />
   <p className="soft note">A student project, not affiliated with the University of Waterloo.</p>
 </>;
 
@@ -27,7 +28,7 @@ export default function App() {
     </section>
   </main>;
 
-  const at = mod(goal, n), member = ring[at], firstName = member.name.split(' ')[0];
+  const at = mod(goal, n), member = ring[at], firstName = member.sample ? member.name : member.name.split(' ')[0];
   const select = (next: number, text: string) => { setGoal(next); setEquation(text); };
   const step = (by: 1 | -1) => select(goal + by, `${at} ${by > 0 ? '+' : '−'} 1 ≡ ${mod(at + by, n)} (mod ${n})`);
   const pick = (index: number) => {
@@ -59,7 +60,7 @@ export default function App() {
         </li>)}
       </ol>
       {!matches.some(Boolean) && <p className="empty" role="status"><span aria-hidden="true">∅</span><span className="hidden">No one matches</span></p>}
-      {ring.some(person => person.sample) && <p className="soft note">Everyone here is made up.</p>}
+      {ring.some(person => person.sample) && <p className="soft note">The placeholders will leave once more people join.</p>}
       {join}
     </section>
   </main>;
