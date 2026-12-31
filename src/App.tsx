@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Footer from './components/Footer.tsx';
 import Header from './components/Header.tsx';
+import JoinLink from './components/JoinLink.tsx';
 import MemberList from './components/MemberList.tsx';
 import Ring from './components/Ring.tsx';
 import SelectedMember from './components/SelectedMember.tsx';
@@ -22,6 +23,7 @@ function EmptyPage() {
   return (
     <main>
       <Header />
+      <JoinLink>Join the ring</JoinLink>
       <section className="people">
         <p>No one is in the ring yet.</p>
         <Footer />
@@ -50,6 +52,7 @@ function RingPage() {
   return (
     <main>
       <Header />
+      <JoinLink>Join the ring</JoinLink>
       <Ring ring={ring} matches={ringMatches} selected={selected} goal={goal} onPick={setSelected}>
         <SelectedMember member={ring[selected]} />
       </Ring>

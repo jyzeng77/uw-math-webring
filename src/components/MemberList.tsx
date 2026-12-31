@@ -19,7 +19,9 @@ const CIRCLES = ['var(--wine)', 'var(--pink)', 'var(--mustard)'];
 /** The search box, the sort switch and the list of members. Each row links to that person's site. */
 export default function MemberList({ members, matches, selected, query, onQueryChange }: Props) {
   const [sortedByYear, setSortedByYear] = useState(false);
+  const [reversed, setReversed] = useState(false);
   const shown = (sortedByYear ? byYear(members) : members).filter(matches);
+  if (reversed) shown.reverse();
   const years = numberYears(members);
 
   return (
@@ -31,14 +33,22 @@ export default function MemberList({ members, matches, selected, query, onQueryC
             type="search"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Find someone"
+            placeholder="Search"
             aria-label="Find someone by name, program, graduation year or website"
             autoComplete="off"
             spellCheck={false}
           />
         </label>
         <div className="switch" role="group" aria-label="Sort the list">
-          <SortIcon />
+          <button
+            className="direction"
+            aria-pressed={reversed}
+            aria-label="Reverse the order"
+            title="Reverse the order"
+            onClick={() => setReversed(!reversed)}
+          >
+            <SortIcon />
+          </button>
           <button
             aria-pressed={!sortedByYear}
             aria-label="By when they joined"
@@ -57,13 +67,13 @@ export default function MemberList({ members, matches, selected, query, onQueryC
           </button>
         </div>
       </div>
-      <ol className={sortedByYear ? 'by-year' : undefined}>
+      <ol>
         {shown.map((member, i) => {
           const year = member.graduationYear;
           const startsYear = sortedByYear && year !== shown[i - 1]?.graduationYear;
           return (
             <li key={member.id} className={startsYear ? 'starts-year' : undefined}>
-              {sortedByYear && <i aria-hidden={!startsYear}>{startsYear && year}</i>}
+              <i>{(startsYear || !sortedByYear) && year}</i>
               <a href={member.website} aria-current={member === selected}>
                 <span
                   className="circle"
@@ -81,7 +91,7 @@ export default function MemberList({ members, matches, selected, query, onQueryC
   );
 }
 
-/** An arrow beside lines that get shorter. */
+/** An arrow beside lines that get shorter. It's flipped when the order is reversed. */
 function SortIcon() {
   return (
     <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">

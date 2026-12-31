@@ -205,26 +205,32 @@ header p {
   opacity: 1;
 }
 
+.switch button {
+  padding: 0 11px;
+}
+
+.switch button:hover {
+  background: var(--field);
+}
+
+.switch button:not(.direction)[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.switch .direction {
+  border-right: 1.5px solid var(--ink);
+}
+
 .switch svg {
-  flex: none;
-  align-self: center;
-  margin: 0 4px 0 10px;
+  display: block;
   fill: none;
   stroke: var(--accent);
   stroke-width: 2;
 }
 
-.switch button {
-  padding: 0 11px;
-}
-
-.switch [aria-pressed='false']:hover {
-  background: var(--field);
-}
-
-.switch [aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+.direction[aria-pressed='true'] svg {
+  transform: scaleY(-1);
 }
 
 /* Member list */
@@ -345,6 +351,18 @@ footer {
 
   header p {
     margin-top: 22px;
+  }
+
+  /* In the corner above the ring, which is round, so it has room there */
+  main:not(.placeholder) > .join {
+    position: sticky;
+    z-index: 1;
+    top: 12px;
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: start;
+    justify-self: end;
+    margin-top: -28px;
   }
 
   .ring {

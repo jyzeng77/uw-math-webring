@@ -33,7 +33,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
-- **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. The circle beside each name has the same colour as on the ring.
+- **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. Either order can be reversed. The circle beside each name has the same colour as on the ring.
 - **Search:** name, program, year, website, or an interval of years such as `[2027, 2029)`. It also moves the ring to the first person found.
 - **Look:** wine, pink and mustard on cream. There is no dark version, so it looks the same in dark mode.
 - **Fonts:** `src/fonts.ts` holds the page back until the font has loaded, or for 2 seconds at most.
