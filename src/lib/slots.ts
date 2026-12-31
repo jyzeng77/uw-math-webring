@@ -21,12 +21,16 @@ export const slotOf = (index: number, people: number) =>
 export const angleOf = (index: number, people: number) =>
   (slotOf(index, people) * TAU) / slotCount(people);
 
-/** Index of the person at an angle, or null if there are only empty circles around it. */
-export function personAt(angle: number, people: number): number | null {
+/**
+ * Index of the person at an angle, or null if there are only empty circles within
+ * `reach` slots of it. Fingers are less exact than a mouse, so they use a `reach` of Infinity,
+ * which always finds the closest person.
+ */
+export function personAt(angle: number, people: number, reach = PICK_REACH): number | null {
   const slot = (mod(angle, TAU) / TAU) * slotCount(people);
   const near = Math.round((slot * people) / slotCount(people));
   let closest: number | null = null;
-  let smallest = (PICK_REACH * TAU) / slotCount(people);
+  let smallest = (reach * TAU) / slotCount(people);
   for (const candidate of [near - 1, near, near + 1]) {
     const index = mod(candidate, people);
     const distance = Math.abs(wrap(angleOf(index, people) - angle));

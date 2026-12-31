@@ -23,3 +23,10 @@ test('empty circles are never picked, only people close by', () => {
   // With a full ring there is always someone.
   for (let i = 0; i < 100; i++) assert.notEqual(personAt((i / 100) * TAU, 36), null);
 });
+
+test('a finger always finds the closest person', () => {
+  assert.equal(personAt(TAU / 8 - 0.05, 4, Infinity), 0);
+  assert.equal(personAt(TAU / 8 + 0.05, 4, Infinity), 1);
+  assert.equal(personAt(-0.05, 4, Infinity), 0);
+  assert.equal(personAt(Math.PI, 1, Infinity), 0);
+});

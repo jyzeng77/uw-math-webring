@@ -15,8 +15,6 @@ export interface Lens {
   swell(angle: number): number;
   /** How many times more room a person gets than without the lens. */
   zoom(angle: number): number;
-  /** How far from the centre people are still clearly magnified, as it appears. */
-  reach: number;
 }
 
 /** Room each person gets at the centre of the lens. */
@@ -92,6 +90,5 @@ export function createLens(count: number, focus: number, power: number): Lens {
     back,
     swell: (angle) => power * near(angle),
     zoom: (angle) => 1 + (peak - 1) * near(angle),
-    reach: out(focus + width) - focus,
   };
 }
