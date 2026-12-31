@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { byYear, numberYears } from '../lib/loop.ts';
 import { siteName, type Member } from '../lib/members.ts';
+import Goose from './Goose.tsx';
 
 interface Props {
   /** Everyone in the ring, in the order they joined. */
@@ -27,18 +28,21 @@ export default function MemberList({ members, matches, selected, query, onQueryC
   return (
     <>
       <div className="controls">
-        <label className="search">
-          <SearchIcon />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Search"
-            aria-label="Find someone by name, program, graduation year or website"
-            autoComplete="off"
-            spellCheck={false}
-          />
-        </label>
+        <div className="search-spot">
+          <Goose upset={shown.length === 0} />
+          <label className="search">
+            <SearchIcon />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder="Search"
+              aria-label="Find someone by name, program, graduation year or website"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </label>
+        </div>
         <div className="switch" role="group" aria-label="Sort the list">
           <button
             className="direction"

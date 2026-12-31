@@ -37,7 +37,7 @@ Run the tests and the build before calling anything done. For visual changes, lo
 - Warm, human, intentional and a bit nostalgic. Playful but still academic, and not AI-looking.
 - Functional and not distastefully cluttered.
 - Inspired by the CS Webring, not a copy of it.
-- One font: CMU Concrete.
+- One font: CMU Concrete. Only the tie's LaTeX uses CMU Typewriter Text.
 - The ring has to work with 4 people and with 300. Check both.
 
 ## Docs

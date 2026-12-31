@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/cmu-concrete": "^6.0.1",
+    "@fontsource/cmu-typewriter-text": "^6.0.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

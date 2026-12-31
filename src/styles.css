@@ -15,6 +15,13 @@
   --empty: #ebc3ae;
   --empty-name: #d0a48f;
 
+  /* The tie */
+  --tie: #f8d8cf;
+  --tie-knot: #f4c8c3;
+  --tie-stripe: #f5dfae;
+  --tie-line: #dfa3a8;
+  --tie-text: #a8485f;
+
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
   --name-b: #8a2540;
@@ -46,7 +53,7 @@ ol {
 }
 
 h1 {
-  font-size: 44px;
+  font-size: clamp(36px, 11.2vw, 44px);
   font-weight: 700;
   line-height: 1.02;
 }
@@ -83,10 +90,11 @@ button {
 /* Page. On phones everything is in one column, with the ring above the list. */
 
 main {
+  position: relative;
   max-width: 1280px;
   margin: auto;
   padding: 32px 20px 72px;
-  overflow-x: clip; /* the ring's canvas is slightly wider than a phone */
+  overflow: clip; /* the ring's canvas is slightly wider than a phone */
 }
 
 header h1 {
@@ -94,8 +102,22 @@ header h1 {
 }
 
 header p {
-  max-width: 22em;
+  max-width: min(22em, 100% - 112px);
   margin-top: 14px;
+}
+
+/* The tie. It hangs from the top of the page, in the space beside the title.
+   The title and intro keep clear of it, so it's never covered. */
+
+.tie {
+  --length: clamp(190px, 64vw, 250px);
+  position: absolute;
+  top: 0;
+  right: 14px;
+  width: calc(var(--length) * 0.44);
+  height: var(--length);
+  font-family: 'CMU Typewriter Text', monospace;
+  pointer-events: none;
 }
 
 /* The ring */
@@ -158,7 +180,7 @@ header p {
 /* Search and sorting. Both are drawn as boxes, so they look like things to use. */
 
 .people {
-  margin-top: 30px;
+  margin-top: 76px;
 }
 
 .controls {
@@ -173,8 +195,12 @@ header p {
   border: 1.5px solid var(--ink);
 }
 
-.search {
+.search-spot {
+  position: relative;
   flex: 1;
+}
+
+.search {
   align-items: center;
   gap: 10px;
   padding-left: 12px;
@@ -192,6 +218,89 @@ header p {
   fill: none;
   stroke: var(--accent);
   stroke-width: 2;
+}
+
+/* The goose. Its perch is the top edge of the search box. */
+
+.perch {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+}
+
+.goose {
+  position: absolute;
+  bottom: -1px;
+  width: 62px;
+  height: 58px;
+  cursor: pointer;
+  transition: translate linear;
+}
+
+.goose svg {
+  display: block;
+  overflow: visible;
+}
+
+.goose i {
+  position: absolute;
+  top: -6px;
+  padding: 0 4px;
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.goose.honk i {
+  opacity: 1;
+}
+
+.goose .neck {
+  transform-origin: 43px 30px;
+  transition: transform 0.25s;
+}
+
+.goose.peck .neck {
+  transform: rotate(62deg);
+}
+
+.goose.honk .neck {
+  transform: rotate(14deg) scale(1.06);
+}
+
+.goose .leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.goose.walk .leg {
+  animation: step 0.5s infinite alternate ease-in-out;
+}
+
+.goose.walk .other {
+  animation-direction: alternate-reverse;
+}
+
+.goose.walk .body {
+  animation: bob 0.25s infinite alternate ease-in-out;
+}
+
+@keyframes step {
+  from {
+    transform: rotate(24deg);
+  }
+  to {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-1px);
+  }
 }
 
 .search input {
@@ -332,7 +441,7 @@ footer {
   }
 
   h1 {
-    font-size: 58px;
+    font-size: clamp(46px, 4.6vw, 58px);
   }
 
   main:not(.placeholder) {
@@ -344,7 +453,14 @@ footer {
   }
 
   header p {
+    max-width: min(22em, 100% - 40px);
     margin-top: 22px;
+  }
+
+  /* Centred just left of the gap between the columns */
+  .tie {
+    --length: clamp(200px, 23.5vw, 300px);
+    right: calc((100% - 160px) * 0.541 + 80px - var(--length) * 0.1);
   }
 
   /* In the corner above the ring, which is round, so it has room there */
