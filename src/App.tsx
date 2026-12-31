@@ -15,7 +15,6 @@ const join = <>
 
 export default function App() {
   const [goal, setGoal] = useState(0);
-  const [equation, setEquation] = useState(`Keep adding 1. After ${n - 1} comes 0.`);
   const [query, setQuery] = useState('');
   const matches = useMemo(() => ring.map(matcher(query)), [query]);
 
@@ -29,11 +28,10 @@ export default function App() {
   </main>;
 
   const at = mod(goal, n), member = ring[at], firstName = member.sample ? member.name : member.name.split(' ')[0];
-  const select = (next: number, text: string) => { setGoal(next); setEquation(text); };
-  const step = (by: 1 | -1) => select(goal + by, `${at} ${by > 0 ? '+' : '−'} 1 ≡ ${mod(at + by, n)} (mod ${n})`);
+  const step = (by: 1 | -1) => setGoal(goal + by);
   const pick = (index: number) => {
     const ahead = mod(index - at, n);
-    select(goal + (ahead > n / 2 ? ahead - n : ahead), '');
+    setGoal(goal + (ahead > n / 2 ? ahead - n : ahead));
   };
 
   return <main>
@@ -46,7 +44,6 @@ export default function App() {
         <p className="member" aria-live="polite">{member.name}<span className="soft">{member.program}, {member.graduationYear}</span></p>
         <button onClick={() => step(1)} aria-label="Next member">+1</button>
       </div>
-      <p className="soft equation">{equation}</p>
       <a className="visit" href={member.website}>Visit {firstName}’s site</a>
     </section>
 
