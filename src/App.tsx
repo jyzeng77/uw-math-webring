@@ -62,7 +62,6 @@ export default function App() {
       {ring.some(person => person.sample) && <p className="soft note">Everyone here is made up.</p>}
 
       <h2>Join</h2>
-      <p><strong>Definition.</strong> A <em>member</em> is anyone who studies or studied math at Waterloo and has a website.</p>
       <p>Members put three links on their site. The links never need changing, even when people join or leave. These are {firstName}’s:</p>
       <p className="embed"><a href={`/prev/${member.id}`}>previous</a>, <a href="/">math webring</a>, <a href={`/next/${member.id}`}>next</a></p>
       <p><button className="copy" onClick={copy}>Copy the HTML</button> <span className="soft" role="status">{copied}</span></p>
