@@ -4,6 +4,7 @@ import Header from './components/Header.tsx';
 import JoinLink from './components/JoinLink.tsx';
 import MemberList from './components/MemberList.tsx';
 import Ring from './components/Ring.tsx';
+import RingHint from './components/RingHint.tsx';
 import SelectedMember from './components/SelectedMember.tsx';
 import Tie from './components/Tie.tsx';
 import { byYear, inRing } from './lib/loop.ts';
@@ -36,13 +37,21 @@ function EmptyPage() {
 function RingPage() {
   const [selected, setSelected] = useState(() => ring.indexOf(joined[0]));
   const [goal, setGoal] = useState<{ index: number } | null>(null);
+  /** The hint goes away once someone has used the ring or searched. */
+  const [used, setUsed] = useState(false);
   const [query, setQuery] = useState('');
   const matches = useMemo(() => matcher(query), [query]);
   const ringMatches = useMemo(() => ring.map(matches), [matches]);
 
+  function pick(index: number) {
+    setSelected(index);
+    setUsed(true);
+  }
+
   /** Searching also moves the ring to the first person found. */
   function search(text: string) {
     setQuery(text);
+    setUsed(true);
     const found = text.trim() ? joined.find(matcher(text)) : undefined;
     if (!found) return;
     const index = ring.indexOf(found);
@@ -55,8 +64,9 @@ function RingPage() {
       <Tie />
       <Header />
       <JoinLink>Join the ring</JoinLink>
-      <Ring ring={ring} matches={ringMatches} selected={selected} goal={goal} onPick={setSelected}>
+      <Ring ring={ring} matches={ringMatches} selected={selected} goal={goal} onPick={pick}>
         <SelectedMember member={ring[selected]} />
+        <RingHint hidden={used} />
       </Ring>
       <section className="people">
         <MemberList

@@ -167,6 +167,45 @@ header p {
   line-height: 1.15;
 }
 
+/* Says how to use the ring, until someone does. It fits under the first person who joined. */
+.hint {
+  position: absolute;
+  top: 61%;
+  left: 50%;
+  translate: -50%;
+  color: var(--soft);
+  font-size: 13px;
+  font-style: italic;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.hint.used {
+  opacity: 0;
+}
+
+.hint svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  vertical-align: -2px;
+}
+
+.for-mouse {
+  display: none;
+}
+
+@media (hover: hover) {
+  .for-mouse {
+    display: inline;
+  }
+
+  .for-touch {
+    display: none;
+  }
+}
+
 /* Joining */
 
 .join {
@@ -562,6 +601,10 @@ footer {
 
   .picked {
     font-size: 18px;
+  }
+
+  .hint {
+    font-size: 16px;
   }
 
   .picked b {

@@ -23,6 +23,8 @@ December 2026.
 - Previous and next go by the order people joined, and are only on members' websites, not on ours.
 - The list is in the order people joined, and visitors can sort it by graduation year instead, or reverse either order. Both show graduation years. It has no column headers.
 - The part of the ring under the mouse is magnified, like the macOS Dock. It's centred on the mouse, has no delay, and only reacts when the mouse is near the ring.
+- On a touchscreen, the ring spins like a dial, without having to tap it first.
+- The ring hints that people can interact with it, on both phones and desktop.
 - Fonts load before the page shows, so the text never visibly changes font.
 - Clicking someone in the list opens their site.
 - A pink tie printed with LaTeX hangs from the top of the page beside the title, in a plain spot where nothing covers it.
