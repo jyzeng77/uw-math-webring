@@ -5,3 +5,5 @@ A ring of personal websites by University of Waterloo Faculty of Mathematics stu
 Find us [here](https://uw-math-webring.jerryzeng59.workers.dev).
 
 This is a student project, not affiliated with the University of Waterloo.
+
+Working on the site? Start with [docs/architecture.md](docs/architecture.md).
