@@ -8,9 +8,9 @@ Find us [here](https://uw-math-webring.jerryzeng59.workers.dev).
 
 You need to study or have studied math at Waterloo, and have your own website that starts with `https://`.
 
-1. **Open a [join request](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** You'll need a GitHub account. Fill in your name, website, program and graduation year. The request is public, so leave out anything private.
-2. **Wait for a reply on your issue.** Once you've been added, we'll reply with your ID.
-3. **Add these links to your website**, with your ID in place of both `your-id`s:
+1. **Open a [join request](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** You'll need a GitHub account. Fill in your name, website, program, and graduation year and term. The request is public, so leave out anything private.
+2. **Wait for a reply on your issue.** Once you've been added, we'll reply with your ID, which is usually your domain, and your links.
+3. **Add these links to your website**, with your ID in place of both `your-id`s. The reply has them filled in already:
 
    ```html
    <nav aria-label="Waterloo Math Ring">

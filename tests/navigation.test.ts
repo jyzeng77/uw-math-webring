@@ -6,7 +6,7 @@ import { validateRegistry, type Member, type Registry } from '../src/lib/members
 import { matcher } from '../src/lib/search';
 
 const date = new Date('2026-12-29T12:00:00Z');
-const person = (id: string, graduationYear = 2027): Member => ({ id, name: id, website: `https://${id}.example/`, program: 'Pure Math', graduationYear, sample: true, active: true });
+const person = (id: string, graduationYear = 2027): Member => ({ id, name: id, website: `https://${id}.example/`, program: 'Pure Math', graduationYear, graduationTerm: 'spring', sample: true, active: true });
 const crowd = (n: number): Registry => ({ members: Array.from({ length: n }, (_, i) => person(`p${i}`, 2012 + (i * 7) % 20)) });
 const request = (path: string, method = 'GET') => new Request(`https://ring.example${path}`, { method });
 const order = (data: Registry) => arrange(data.members.filter(m => m.active), date).ring.map(m => m.id);
@@ -68,6 +68,11 @@ test('unknown and malformed ids get a 404; other paths pass through', () => {
   for (const path of ['/next/nobody', '/next/', '/next/a/b', '/prev/%3Cscript%3E']) assert.equal(handleNavigation(request(path), crowd(3))?.status, 404);
   assert.equal(handleNavigation(request('/'), crowd(3)), null);
 });
+test('a domain works as an id', () => {
+  const data = { members: [person('alice.com'), person('bob.github.io')] };
+  assert.equal(handleNavigation(request('/next/alice.com'), data)?.headers.get('Location'), 'https://bob.github.io.example/');
+  assert.equal(handleNavigation(request('/prev/bob.github.io/'), data)?.headers.get('Location'), 'https://alice.com.example/');
+});
 test('redirects are temporary and uncacheable; HEAD has no body', async () => {
   const data = crowd(3), response = handleNavigation(request('/next/p0'), data)!;
   assert.equal(response.status, 302); assert.equal(response.headers.get('Cache-Control'), 'no-store');
@@ -79,6 +84,7 @@ test('registry rejects unsafe URLs, duplicate ids and bad years', () => {
   assert.throws(() => validateRegistry({ members: [{ ...person('a'), website: 'javascript:alert(1)' }] }));
   assert.throws(() => validateRegistry({ members: [person('a'), person('a')] }));
   assert.throws(() => validateRegistry({ members: [person('a', 27)] }));
+  assert.throws(() => validateRegistry({ members: [{ ...person('a'), graduationTerm: 'summer' as never }] }));
 });
 test('search takes text or an interval of years', () => {
   const years = (q: string) => [2026, 2027, 2028, 2029].filter(y => matcher(q)(person('a', y)));

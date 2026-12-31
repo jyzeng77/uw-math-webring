@@ -1,0 +1,122 @@
+name: Join requests
+
+# Label a join request "approved" and this opens a pull request adding the person.
+# Merge it and this replies with their ID and links, then closes the request.
+#
+# Never put issue or pull request text in a `run` script with ${{ }}. Anyone can write it.
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  approved:
+    if: github.event_name == 'issues' && github.event.label.name == 'approved' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Add them to the member file
+        id: add
+        run: node scripts/join.ts add
+      - name: Ask for a fix
+        if: steps.add.outputs.problem
+        env:
+          PROBLEM: ${{ steps.add.outputs.problem }}
+        run: |
+          gh issue comment "$ISSUE" --body "This request can't be added yet. $PROBLEM
+
+          If it's something you can fix, edit your request above and we'll take another look."
+          gh issue edit "$ISSUE" --remove-label approved
+      - name: Open a pull request
+        if: steps.add.outputs.id
+        env:
+          ID: ${{ steps.add.outputs.id }}
+          WEBSITE: ${{ steps.add.outputs.website }}
+        run: |
+          branch="join/$ISSUE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$branch"
+          git commit -m "Add $ID (#$ISSUE)" -m 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>' src/data/members.json
+          git push --force origin "$branch"
+          title="Add $ID (#$ISSUE)"
+          body="From the join request in #$ISSUE.
+
+          Website: <$WEBSITE>
+
+          Check the details under **Files changed**. Merging puts them on the live site, replies to them with their links and closes the request. Their ID is in the title, and it can't change once they've added their links."
+          open=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api -X PATCH "repos/$GH_REPO/pulls/$open" -f title="$title" -f body="$body" --silent
+          else
+            gh pr create --base main --head "$branch" --title "$title" --body "$body"
+          fi
+
+  merged:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'join/')
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      PULL: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Reply with their links and close the request
+        run: |
+          issue="${BRANCH#join/}"
+          git fetch origin "refs/pull/$PULL/head"
+          id=$(git show FETCH_HEAD:src/data/members.json | jq -r '.members[-1].id')
+          node scripts/join.ts reply "$id" > "$RUNNER_TEMP/reply.md"
+          gh issue comment "$issue" --body-file "$RUNNER_TEMP/reply.md"
+          gh issue close "$issue"
+      - name: Bring other open join requests up to date
+        run: |
+          # Each one adds a line at the end of the same file, so they would conflict otherwise.
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          pulls=$(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository \
+            --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("join/"))) | "\(.number):\(.headRefName)"')
+          for entry in $pulls; do
+            pull="${entry%%:*}" branch="${entry#*:}"
+            git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$branch:refs/remotes/origin/$branch"
+            git show "origin/$branch:src/data/members.json" > "$RUNNER_TEMP/members.json"
+            git checkout -B "$branch" origin/main
+            if ! id=$(node scripts/join.ts carry "$RUNNER_TEMP/members.json"); then
+              echo "::warning::Pull request #$pull couldn't be updated"
+              continue
+            fi
+            title="Add $id (#${branch#join/})"
+            git commit -m "$title" -m 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>' src/data/members.json
+            git push --force origin "$branch"
+            gh api -X PATCH "repos/$GH_REPO/pulls/$pull" -f title="$title" --silent
+          done

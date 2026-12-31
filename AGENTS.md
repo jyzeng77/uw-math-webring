@@ -26,7 +26,8 @@ Run the tests and the build before calling anything done. For visual changes, lo
 
 - `src/lib/loop.ts` is the only place that decides ring order. The page and the server both use it.
 - `src/lib` and `server` don't use React or browser APIs.
-- Members only have a graduation year for now. Waterloo has three terms and people can graduate in any of them, so don't build anything that makes adding a term harder.
+- Members have a graduation year and term, but the site only uses the year for now. Waterloo has three terms and people can graduate in any of them, so don't build anything that makes using the term harder.
+- Text from issues can be written by anyone. Never put it in a workflow script with `${{ }}`.
 
 ## Design
 

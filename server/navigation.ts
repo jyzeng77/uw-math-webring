@@ -19,7 +19,7 @@ export function handleNavigation(request: Request, data: Registry = registry): R
   if (!/^\/(next|prev)(\/|$)/.test(path)) return null;
   const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' };
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', {status:405, headers:{...headers, Allow:'GET, HEAD'}});
-  const match = path.match(/^\/(next|prev)\/([a-z0-9][a-z0-9-]*)\/?$/);
+  const match = path.match(/^\/(next|prev)\/([a-z0-9][a-z0-9.-]*)\/?$/);
   const member = match ? resolveNeighbor(data, match[2], match[1] as 'next'|'prev') : null;
   if (!member) return new Response(request.method === 'HEAD' ? null : '<!doctype html><html lang="en"><meta charset="utf-8"><title>Not in the ring</title><h1>This member is not in the ring.</h1><p>The link may have a typo.</p><a href="/">See who is in the ring</a></html>', {status:404, headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
   // A future analytics write belongs here; it must not delay or break navigation.
