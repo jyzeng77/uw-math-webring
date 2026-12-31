@@ -1,6 +1,6 @@
 # Working on the Waterloo Math Webring
 
-Read [docs/decisions.md](docs/decisions.md) before changing the design, the ring order or the stack. Ask before undoing anything listed under Decided.
+Read [docs/decisions.md](docs/decisions.md) before changing the design, the ring order or the stack. Ask before undoing anything listed under Decided. [docs/architecture.md](docs/architecture.md) covers how the site works, setup and where things are.
 
 ## Commands
 
@@ -40,4 +40,4 @@ Run the tests and the build before calling anything done. For visual changes, lo
 - Record decisions in `docs/decisions.md`. Don't add reasons or preferences the owner didn't give.
 - Put your own suggestions in `docs/ideas.md`. Don't build one unless asked.
 - Keep `TODO.md` current.
-- If the page changes, replace `docs/screenshot.png`.
+- If how the site works or is set up changes, update `docs/architecture.md`.

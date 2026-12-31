@@ -1,5 +1,7 @@
 # Architecture
 
+**Status:** testing on a temporary address, not launched. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
+
 How the project is organized and the mechanics of how each part works together.
 
 For decisions that were made regarding the architecture and other aspects of the website, see [decisions.md](./decisions.md).
@@ -8,7 +10,27 @@ For decisions that were made regarding the architecture and other aspects of the
 
 Everyone sits on the loop by graduation year, alumni above the line and students below. Each member puts three links on their site (previous, webring, next), and those links never need changing when people join or leave.
 
-**Status:** testing on a temporary address, not launched. Every member in the repo is made up. This is a student project, not affiliated with the University of Waterloo.
+## How it works now
+
+This describes the current build. Anything not listed under [Decided](./decisions.md#decided) is open to change.
+
+- **Placement:** `src/lib/loop.ts` places members by graduation year, alumni above the line marked "today" and students below. Graduate students use the year they expect to finish.
+- **Order:** ring order follows the loop. The page and the redirects use the same function. Someone's neighbours can change when people join or a class graduates, but their links stay the same.
+- **Graduating:** a year's class moves above the line in July. This is a placeholder: see graduation terms under [Still open](./decisions.md#still-open).
+- **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
+
+  | Request from | Result |
+  | --- | --- |
+  | An active member | The next or previous active member |
+  | Someone inactive | Whoever would be beside them |
+  | The only active member | Their own site |
+  | An unknown ID | A 404 page linking to the webring |
+
+- **Embed:** three plain HTML links.
+- **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
+- **Search:** text, or an interval of years such as `[2027, 2029)`.
+- **Look:** black on white, reversed in dark mode, with pink on the loop, underlines and hover.
+- **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The loop is drawn on a 2D canvas.
 
 ## Run it
 
@@ -55,7 +77,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/lib/loop.ts` | Loop shape and ring order |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `server/` | `/next` and `/prev`, Cloudflare adapter |
-| [docs/decisions.md](docs/decisions.md) | What's decided, how it works, what's still open |
-| [docs/ideas.md](docs/ideas.md) | Suggestions, not decided |
-| [TODO.md](TODO.md) | What's left before launch |
-| [AGENTS.md](AGENTS.md) | Rules for AI coding tools |
+| [docs/decisions.md](./decisions.md) | What's decided, what's still open |
+| [docs/ideas.md](./ideas.md) | Suggestions, not decided |
+| [TODO.md](../TODO.md) | What's left before launch |
+| [AGENTS.md](../AGENTS.md) | Rules for AI coding tools |

@@ -1,6 +1,6 @@
 # Decisions
 
-What has been decided, how the site works now, and what is still open. Tasks are in [TODO.md](../TODO.md). To see how the site currently works and how to set things up, check out [architecture.md](./architecture.md).
+What has been decided and what is still open. Tasks are in [TODO.md](../TODO.md). To see how the site currently works and how to set things up, check out [architecture.md](./architecture.md).
 
 Only record a reason here if the owner gave it. Suggestions that haven't been decided go in [ideas.md](ideas.md).
 
@@ -21,28 +21,6 @@ December 2026.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form.
 - The first design, a directory with three switchable styles, was replaced.
-
-## How it works now
-
-This describes the current build. Anything not listed under Decided is open to change.
-
-- **Placement:** `src/lib/loop.ts` places members by graduation year, alumni above the line marked "today" and students below. Graduate students use the year they expect to finish.
-- **Order:** ring order follows the loop. The page and the redirects use the same function. Someone's neighbours can change when people join or a class graduates, but their links stay the same.
-- **Graduating:** a year's class moves above the line in July. This is a placeholder: see graduation terms below.
-- **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
-
-  | Request from | Result |
-  | --- | --- |
-  | An active member | The next or previous active member |
-  | Someone inactive | Whoever would be beside them |
-  | The only active member | Their own site |
-  | An unknown ID | A 404 page linking to the webring |
-
-- **Embed:** three plain HTML links.
-- **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
-- **Search:** text, or an interval of years such as `[2027, 2029)`.
-- **Look:** black on white, reversed in dark mode, with pink on the loop, underlines and hover.
-- **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The loop is drawn on a 2D canvas.
 
 ## Still open
 
