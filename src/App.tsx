@@ -37,7 +37,7 @@ export default function App() {
   return <main>
     <section className="figure">
       <h1>Waterloo Math Ring</h1>
-      <p className="soft tagline">Technically a cyclic group.</p>
+      <p className="soft tagline">A webring for UWaterloo's Faculty of Math</p>
       <Ring loop={loop} goal={goal} matches={matches} onPick={pick} />
       <div className="stepper">
         <button onClick={() => step(-1)} aria-label="Previous member">−1</button>
