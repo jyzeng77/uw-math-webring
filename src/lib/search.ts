@@ -1,4 +1,4 @@
-import type { Member } from './members.ts';
+import { siteName, type Member } from './members.ts';
 
 /** An interval of years, such as [2027, 2029). Captures the opening bracket, both years and the closing bracket. */
 const INTERVAL = /^([[(])\s*(\d{4})\s*,\s*(\d{4})\s*([\])])$/;
@@ -20,6 +20,9 @@ export function matcher(query: string): (member: Member) => boolean {
     return ({ graduationYear }) => graduationYear >= first && graduationYear <= last;
   }
 
-  return ({ name, program, graduationYear }) =>
-    `${name} ${program} ${graduationYear}`.toLowerCase().includes(text);
+  return (member) =>
+    [member.name, member.program, member.graduationYear, siteName(member)]
+      .join(' ')
+      .toLowerCase()
+      .includes(text);
 }

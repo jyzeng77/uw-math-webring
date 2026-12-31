@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { handleNavigation, resolveNeighbor } from '../server/navigation.ts';
+import { handleNavigation } from '../server/navigation.ts';
 import { placeholders } from '../src/data/placeholders.ts';
-import { inRing } from '../src/lib/loop.ts';
+import { inRing, neighbor } from '../src/lib/loop.ts';
 import type { Member } from '../src/lib/members.ts';
-import { crowd, date, order, person, request } from './helpers.ts';
+import { crowd, person, request } from './helpers.ts';
 
 test('stepping visits everyone once and returns to the start, both ways', () => {
   for (const n of [2, 3, 7, 8, 12, 39, 40, 80]) {
     const data = crowd(n);
-    for (const direction of ['next', 'prev'] as const) {
+    for (const step of [1, -1] as const) {
       const seen = new Set<string>();
       let id = 'p0';
       do {
         seen.add(id);
-        id = resolveNeighbor(data, id, direction, date)!.id;
+        id = neighbor(data.members, id, step)!.id;
       } while (!seen.has(id));
       assert.equal(id, 'p0');
       assert.equal(seen.size, n);
@@ -31,7 +31,10 @@ test('people who left are skipped, and their old links still lead into the ring'
       assert.equal(response.status, 302);
       assert.notEqual(response.headers.get('Location'), gone.website);
       for (const other of data.members.filter((m) => m.active))
-        assert.notEqual(resolveNeighbor(data, other.id, direction, date)?.id, gone.id);
+        assert.notEqual(
+          neighbor(data.members, other.id, direction === 'next' ? 1 : -1)?.id,
+          gone.id,
+        );
     }
     gone.active = true;
   }
@@ -57,26 +60,34 @@ test('placeholders leave at five real members, and their links then lead to real
   assert.ok(ids([{ ...real[0], active: false }, ...real.slice(1), ...placeholders]).includes('x'));
   const data = { members: [...real, ...placeholders] };
   for (const { id } of data.members)
-    for (const direction of ['next', 'prev'] as const) {
-      assert.equal(resolveNeighbor(data, id, direction, date)?.sample, false, `${direction} ${id}`);
+    for (const step of [1, -1] as const) {
+      assert.equal(neighbor(data.members, id, step)?.sample, false, `${step} ${id}`);
     }
 });
 
-test('joining needs no change to existing links', () => {
-  const data = crowd(12);
-  data.members.push(person('new'));
-  const ring = order(data),
-    before = ring[(ring.indexOf('new') + ring.length - 1) % ring.length];
-  assert.equal(resolveNeighbor(data, before, 'next', date)?.id, 'new');
+test('next and previous follow the order people joined, whatever their year', () => {
+  const members = [person('a', 2030), person('b', 2018), person('c', 2025)];
+  const ids = (step: 1 | -1) => members.map(({ id }) => neighbor(members, id, step)?.id);
+  assert.deepEqual(ids(1), ['b', 'c', 'a']);
+  assert.deepEqual(ids(-1), ['c', 'a', 'b']);
+
+  // Someone new goes between the newest member and the first.
+  members.push(person('d', 2010));
+  assert.deepEqual(ids(1), ['b', 'c', 'd', 'a']);
+
+  // Someone who left still has the neighbours they had.
+  members[1].active = false;
+  assert.deepEqual(ids(1), ['c', 'c', 'd', 'a']);
+  assert.deepEqual(ids(-1), ['d', 'a', 'a', 'c']);
 });
 
 test('rings of zero and one', () => {
   assert.equal(handleNavigation(request('/next/a'), { members: [] })?.status, 404);
   const alone = person('a'),
     left = { ...person('b'), active: false };
-  assert.equal(resolveNeighbor({ members: [alone] }, 'a', 'next', date)?.id, 'a');
-  assert.equal(resolveNeighbor({ members: [alone, left] }, 'b', 'prev', date)?.id, 'a');
-  assert.equal(resolveNeighbor({ members: [left] }, 'b', 'next', date), null);
+  assert.equal(neighbor([alone], 'a', 1)?.id, 'a');
+  assert.equal(neighbor([alone, left], 'b', -1)?.id, 'a');
+  assert.equal(neighbor([left], 'b', 1), null);
 });
 
 test('unknown and malformed ids get a 404; other paths pass through', () => {
@@ -102,7 +113,7 @@ test('redirects are temporary and uncacheable; HEAD has no body', async () => {
     response = handleNavigation(request('/next/p0'), data)!;
   assert.equal(response.status, 302);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
-  assert.equal(response.headers.get('Location'), resolveNeighbor(data, 'p0', 'next')?.website);
+  assert.equal(response.headers.get('Location'), neighbor(data.members, 'p0', 1)?.website);
   assert.equal(await handleNavigation(request('/next/invalid', 'HEAD'), data)!.text(), '');
   assert.equal(handleNavigation(request('/next/p0', 'POST'), data)?.status, 405);
 });

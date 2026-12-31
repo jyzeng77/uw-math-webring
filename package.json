@@ -10,7 +10,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@fontsource/jost": "^6.0.0",
+    "@fontsource/cmu-concrete": "^6.0.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

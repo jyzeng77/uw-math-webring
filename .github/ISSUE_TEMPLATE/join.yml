@@ -32,7 +32,7 @@ body:
     id: year
     attributes:
       label: Graduation year
-      description: The year you graduated or expect to. It decides where you sit on the loop.
+      description: The year you graduated or expect to. It decides where you sit on the ring.
       placeholder: "2028"
     validations:
       required: true
