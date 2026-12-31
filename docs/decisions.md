@@ -23,6 +23,7 @@ December 2026.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
 - Once a request is approved, GitHub adds the person automatically.
 - A member's ID is their domain for now, an idea from the CS Webring.
+- Three placeholder members have pages on this site, with ring links, that ask people in math to join. They leave the list by themselves once there are at least 5 real members.
 - The join form asks for graduation term as well as year.
 - The first design, a directory with three switchable styles, was replaced.
 

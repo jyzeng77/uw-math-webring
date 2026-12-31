@@ -6,4 +6,8 @@ import '@fontsource/jost/500.css';
 import '@fontsource/jost/600.css';
 import './styles.css';
 import App from './App';
-createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);
+import PlaceholderPage from './components/PlaceholderPage';
+import { placeholders } from './data/placeholders';
+
+const placeholder = placeholders.find(({ website }) => website === location.pathname.replace(/\/$/, ''));
+createRoot(document.getElementById('root')!).render(<StrictMode>{placeholder ? <PlaceholderPage {...placeholder} /> : <App/>}</StrictMode>);

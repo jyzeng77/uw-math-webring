@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** testing on a temporary address, not launched. There are no members yet. This is a student project, not affiliated with the University of Waterloo.
+**Status:** testing on a temporary address, not launched. This is a student project, not affiliated with the University of Waterloo.
 
 How the project is organized and the mechanics of how each part works together.
 
@@ -24,9 +24,11 @@ This describes the current build. Anything not listed under [Decided](./decision
   | An active member | The next or previous active member |
   | Someone inactive | Whoever would be beside them |
   | The only active member | Their own site |
+  | A placeholder that has left | Whoever would be beside it |
   | An unknown ID | A 404 page linking to the webring |
 
 - **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [added by GitHub Actions](#add-or-remove-a-member).
+- **Placeholders:** `x`, `y` and `z` are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. Placement and search only look at the year.
@@ -88,6 +90,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/App.tsx` | The page |
 | `src/components/Ring.tsx` | Draws the loop |
 | `src/lib/loop.ts` | Loop shape and ring order |
+| `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `scripts/join.ts`, `.github/workflows/join.yml` | Turns approved join requests into members |
 | `server/` | `/next` and `/prev`, Cloudflare adapter |

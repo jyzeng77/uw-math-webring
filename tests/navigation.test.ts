@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleNavigation, resolveNeighbor } from '../server/navigation';
-import { arrange, heightAt } from '../src/lib/loop';
-import { validateRegistry, type Member, type Registry } from '../src/lib/members';
+import { placeholders } from '../src/data/placeholders';
+import { arrange, heightAt, inRing } from '../src/lib/loop';
+import { registry, validateRegistry, type Member, type Registry } from '../src/lib/members';
 import { matcher } from '../src/lib/search';
 
 const date = new Date('2026-12-29T12:00:00Z');
@@ -25,6 +26,16 @@ test('stepping visits everyone once and returns to the start, both ways', () => 
 test('ring order does not depend on the order of the file', () => {
   const data = crowd(30);
   assert.deepEqual(order({ members: [...data.members].reverse() }), order(data));
+});
+test('ring order survives the tiny rounding differences between browsers and the server', () => {
+  const { acos } = Math;
+  const samples = [{ members: [2018, 2024, 2028, 2030].map((year, i) => person(`p${i}`, year)) }, ...[4, 7, 12, 40].map(crowd)];
+  const orders = [-1, 0, 1].map(way => {
+    let calls = 0;
+    Math.acos = x => acos(x) + way * (calls++ % 2 ? 1e-15 : -1e-15);
+    try { return samples.map(order); } finally { Math.acos = acos; }
+  });
+  assert.deepEqual(orders[0], orders[1]); assert.deepEqual(orders[2], orders[1]);
 });
 test('alumni sit above the line and students below it, on the line itself', () => {
   for (const n of [2, 12, 80]) {
@@ -50,6 +61,28 @@ test('people who left are skipped, and their old links still lead into the ring'
     }
     gone.active = true;
   }
+});
+test('placeholders leave at five real members, and their links then lead to real people', () => {
+  const real = Array.from({ length: 5 }, (_, i) => ({ ...person(`r${i}`, 2020 + 2 * i), sample: false }));
+  const ids = (members: Member[]) => inRing(members).map(m => m.id);
+  assert.deepEqual(ids([...real.slice(1), ...placeholders]), ['r1', 'r2', 'r3', 'r4', 'x', 'y', 'z']);
+  assert.deepEqual(ids([...real, ...placeholders]), ['r0', 'r1', 'r2', 'r3', 'r4']);
+  // Someone who left doesn't count towards the five.
+  assert.ok(ids([{ ...real[0], active: false }, ...real.slice(1), ...placeholders]).includes('x'));
+  const data = { members: [...real, ...placeholders] };
+  for (const { id } of data.members) for (const direction of ['next', 'prev'] as const) {
+    assert.equal(resolveNeighbor(data, id, direction, date)?.sample, false, `${direction} ${id}`);
+  }
+});
+test('placeholders are marked, have their own ids and are reached on this site', () => {
+  assert.equal(new Set(registry.members.map(m => m.id)).size, registry.members.length);
+  for (const { id, sample, website } of placeholders) {
+    assert.ok(sample); assert.equal(website, `/${id}`);
+    // Real ids are domains, so they always have a dot and can't clash.
+    assert.ok(!id.includes('.'));
+  }
+  const data = { members: [person('a', 2010), placeholders[0]] };
+  assert.equal(handleNavigation(request('/next/a'), data)?.headers.get('Location'), '/x');
 });
 test('joining needs no change to existing links', () => {
   const data = crowd(12);
