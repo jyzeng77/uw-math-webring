@@ -1,3 +1,5 @@
 {
-  "members": []
+  "members": [
+    {"id":"jerryzeng.dev","name":"Jerry Zeng","website":"https://jerryzeng.dev/","program":"Undeclared","graduationYear":2030,"graduationTerm":"winter","sample":false,"active":true}
+  ]
 }
