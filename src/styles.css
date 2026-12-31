@@ -11,6 +11,7 @@
   --wine: #8a2540;
   --pink: #ef94a3;
   --mustard: #dfa53a;
+  --empty: #ebc3ae;
 
   /* The names around them, which do the same */
   --name-a: #5b3a3c;
@@ -119,7 +120,7 @@ header p {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 33%;
+  width: 38%;
   transform: translate(-50%, -50%);
   font-size: 15px;
   line-height: 1.3;

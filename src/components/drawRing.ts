@@ -1,10 +1,11 @@
 import type { Lens } from '../lib/lens.ts';
 import { TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
+import { angleOf, slotCount, slotOf } from '../lib/slots.ts';
 
 /**
  * Draws the ring: a circle for each person, overlapping like a chain, with
- * their names around the outside. Sizes are in units, with the ring's square
+ * their names around the outside. Empty circles fill the ring while it's small. Sizes are in units, with the ring's square
  * UNITS wide. Angles are in radians, clockwise from the top.
  */
 
@@ -43,9 +44,11 @@ export interface Theme {
   circles: string[];
   /** Name colours, which do the same. */
   names: string[];
+  /** For circles that aren't anyone's yet. */
+  empty: string;
 }
 
-/** Where a person's circle goes. */
+/** Where a circle goes. */
 interface Spot {
   angle: number;
   x: number;
@@ -62,6 +65,8 @@ const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
 const NAME_LIMIT = 330;
 const NAME_LIMIT_EXTRA = 34;
 const FADED = 0.12;
+/** Thickness of an empty circle's line, compared with a person's. */
+const EMPTY_LINE = 0.5;
 
 /** Reads the colours and font from styles.css, so they are only set there. */
 export function readTheme(canvas: HTMLCanvasElement): Theme {
@@ -73,6 +78,7 @@ export function readTheme(canvas: HTMLCanvasElement): Theme {
     paper: page.backgroundColor,
     font: page.fontFamily,
     circles: [colour('--wine'), colour('--pink'), colour('--mustard')],
+    empty: colour('--empty'),
     names: [colour('--name-a'), colour('--name-b')],
   };
 }
@@ -91,16 +97,14 @@ export function describePeople(
   });
 }
 
-/** Radius of the ring, and of each person's circle. Fewer people get bigger circles. */
+/** Radius of the ring, and of each circle on it. */
 export function ringSize(count: number) {
-  if (count < 20) return { ring: 158, circle: 46 };
   if (count < 60) return { ring: 156, circle: 27 };
   return { ring: 160, circle: 25 };
 }
 
 /** Thickness of a circle's line, and the gap left where it passes over another. */
 function lineSize(count: number) {
-  if (count < 20) return { line: 6.5, gap: 3.6 };
   if (count < 60) return { line: 4.3, gap: 3.6 };
   if (count < 200) return { line: 1.95, gap: 1.44 };
   return { line: 0.94, gap: 0.65 };
@@ -120,10 +124,11 @@ export function drawRing(ctx: CanvasRenderingContext2D, theme: Theme, frame: Rin
 }
 
 function placeCircles({ people, lens, turn }: RingFrame): Spot[] {
-  const { ring, circle } = ringSize(people.length);
-  const magnified = people.length > 60;
-  return people.map((_, i) => {
-    const place = (i * TAU) / people.length;
+  const slots = slotCount(people.length);
+  const { ring, circle } = ringSize(slots);
+  const magnified = slots > 60;
+  return Array.from({ length: slots }, (_, slot) => {
+    const place = (slot * TAU) / slots;
     const angle = lens.out(place) + turn;
     return {
       angle,
@@ -140,9 +145,10 @@ function drawCircles(
   { people, matches, selected }: RingFrame,
   spots: Spot[],
 ) {
-  const count = people.length;
-  const { ring, circle } = ringSize(count);
-  const { line, gap } = lineSize(count);
+  const { ring, circle } = ringSize(spots.length);
+  const { line, gap } = lineSize(spots.length);
+  const owners = new Map(people.map((_, i) => [slotOf(i, people.length), i]));
+  const searching = matches.includes(false);
 
   const outline = ({ x, y, radius }: Spot, colour: string, width: number) => {
     ctx.beginPath();
@@ -151,37 +157,33 @@ function drawCircles(
     ctx.lineWidth = width;
     ctx.stroke();
   };
-  /** Someone's circle, with a border of paper so it looks like it passes over the ones below. */
-  const drawOne = (i: number) => {
-    const spot = spots[i];
-    outline(spot, theme.paper, (line + gap) * spot.thicker);
-    ctx.globalAlpha = matches[i] ? 1 : FADED;
-    outline(spot, theme.circles[people[i].classIndex % theme.circles.length], line * spot.thicker);
+  /** One circle, with a border of paper so it looks like it passes over the ones below. */
+  const drawOne = (slot: number) => {
+    const spot = spots[slot];
+    const owner = owners.get(slot);
+    const width = (owner === undefined ? line * EMPTY_LINE : line) * spot.thicker;
+    outline(spot, theme.paper, width + gap * spot.thicker);
+    if (owner === undefined) {
+      ctx.globalAlpha = searching ? 0.5 : 1;
+      outline(spot, theme.empty, width);
+    } else {
+      ctx.globalAlpha = matches[owner] ? 1 : FADED;
+      outline(spot, theme.circles[people[owner].classIndex % theme.circles.length], width);
+    }
     ctx.globalAlpha = 1;
   };
+  // People's circles go on top of the empty ones, so none of them are cut into.
+  const chainOf = (included: (slot: number) => boolean) =>
+    drawChain(ctx, spots, ring, circle, (slot) => {
+      if (included(slot)) drawOne(slot);
+    });
+  if (owners.size < spots.length) chainOf((slot) => !owners.has(slot));
+  chainOf((slot) => owners.has(slot));
 
-  const touching = count > 2 && 2 * ring * Math.sin(Math.PI / count) <= 1.9 * circle;
-  if (touching) {
-    drawChain(ctx, spots, ring, circle, drawOne);
-  } else {
-    // With only a few people the circles don't reach each other, so they sit on a plain ring like beads.
-    outline(
-      { angle: 0, x: CENTRE, y: CENTRE, radius: ring, thicker: 1 },
-      theme.circles[1],
-      line * 0.55,
-    );
-    ctx.fillStyle = theme.paper;
-    for (const { x, y, radius } of spots) {
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, TAU);
-      ctx.fill();
-    }
-    spots.forEach((_, i) => drawOne(i));
-  }
-
-  const width = Math.max(line * spots[selected].thicker, 3.4);
-  outline(spots[selected], theme.paper, width + 4.3);
-  outline(spots[selected], theme.ink, width);
+  const spot = spots[slotOf(selected, people.length)];
+  const width = Math.max(line * spot.thicker, 3.4);
+  outline(spot, theme.paper, width + 4.3);
+  outline(spot, theme.ink, width);
 }
 
 /**
@@ -238,18 +240,20 @@ function drawNames(
   { people, matches, selected, lens }: RingFrame,
   spots: Spot[],
 ) {
-  const gap = TAU / people.length;
-  const { ring, circle } = ringSize(people.length);
+  const count = people.length;
+  const gap = TAU / spots.length;
+  const { ring, circle } = ringSize(spots.length);
   const start = ring + circle + 10;
-  const resting = Math.min(largestRestingName(people.length), gap * start * 0.8);
+  const resting = Math.min(largestRestingName(count), gap * start * 0.8);
 
   ctx.textBaseline = 'middle';
   people.forEach(({ name, nameWidth, classIndex }, i) => {
-    const swell = lens.swell(i * gap);
-    const { angle, radius } = spots[i];
+    const place = angleOf(i, count);
+    const swell = lens.swell(place);
+    const { angle, radius } = spots[slotOf(i, count)];
     const size = Math.min(
       resting + (LARGEST_NAME - resting) * swell,
-      gap * lens.zoom(i * gap) * start * 0.93,
+      gap * lens.zoom(place) * start * 0.93,
       (NAME_LIMIT + NAME_LIMIT_EXTRA * swell - start) / nameWidth,
     );
     const { x, y } = pointAt(start + radius - circle, angle);

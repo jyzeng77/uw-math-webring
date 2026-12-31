@@ -5,7 +5,7 @@ import { TAU } from './loop.ts';
  * slightly, so the ring never changes size. The magnifying is strongest at the
  * centre and tapers off smoothly on both sides, like the macOS Dock.
  *
- * People sit at evenly spaced angles, in radians. `out` turns one of those into
+ * Circles sit at evenly spaced angles, in radians. `count` is how many there are. `out` turns one of those into
  * the angle it appears at, and `back` does the reverse.
  */
 export interface Lens {

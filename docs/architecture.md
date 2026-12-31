@@ -16,6 +16,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 
 - **Order:** `src/lib/loop.ts` decides both orders. Previous and next follow `src/data/members.json`, where new people are added at the end, so someone new only goes between the newest member and the first. The drawing goes by graduation year, then by when people joined. Graduate students use the year they expect to finish.
 - **Drawing:** a circle for each person, coloured by graduation year, with their name outside it. Circles get smaller and overlap as people join, and the ring stays the same size.
+- **Empty circles:** the ring always has at least 36 circles. Until there are that many people, `src/lib/slots.ts` spreads them out and the rest are drawn as faint, empty circles, which can't be picked.
 - **Magnifier:** above 56 people, the ring magnifies the part under the mouse. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle. On a touchscreen, tapping magnifies a spot and dragging that spot turns the ring.
 - **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
 
@@ -98,6 +99,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/styles.css` | All the styles, and the colours the ring uses |
 | `src/lib/loop.ts` | Who is in the ring, and both orders |
 | `src/lib/lens.ts` | The maths of the magnifier |
+| `src/lib/slots.ts` | Which circle on the ring is whose, and who is being pointed at |
 | `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
 | `src/data/members.json` | The members |
 | `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |

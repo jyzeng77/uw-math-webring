@@ -1,6 +1,6 @@
 import { createLens, isCrowded, wrap, type Lens } from '../lib/lens.ts';
-import { mod, TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
+import { angleOf, personAt, slotCount } from '../lib/slots.ts';
 import {
   describePeople,
   drawRing,
@@ -86,8 +86,8 @@ export function createRingView(
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const hasMouse = matchMedia('(hover: hover)').matches;
   const count = initial.ring.length;
-  const gap = TAU / count;
-  const crowded = isCrowded(count);
+  const slots = slotCount(count);
+  const crowded = isCrowded(slots);
 
   let state = initial;
   let theme: Theme;
@@ -96,13 +96,13 @@ export function createRingView(
   /** Kept here as well as in `state`, which only catches up after React has rendered. */
   let selected = initial.selected;
   /** Angle on the ring at the centre of the magnifier. */
-  let focus = selected * gap;
+  let focus = angleOf(selected, count);
   /** How far the whole ring is turned. */
   let turn = 0;
   /** How strong the magnifier is and will be, from 0 to 1. Without a mouse there's no pointing, so it stays on. */
   let powerGoal = hasMouse ? 0 : 1;
   let power = powerGoal;
-  let lens: Lens = createLens(count, focus, power);
+  let lens: Lens = createLens(slots, focus, power);
 
   let frame = 0;
   let lastFrameTime = 0;
@@ -136,7 +136,7 @@ export function createRingView(
     lastFrameTime = now;
     const arrived = reducedMotion.matches || Math.abs(powerGoal - power) < 0.01;
     power = arrived ? powerGoal : power + (powerGoal - power) * (1 - Math.exp(-elapsed / GROW_MS));
-    lens = createLens(count, focus, power);
+    lens = createLens(slots, focus, power);
     draw();
     if (!arrived) requestDraw();
   }
@@ -170,7 +170,7 @@ export function createRingView(
 
   /** How strongly the ring reacts to a pointer: 1 on the circles and names, fading to 0 on either side. */
   function strengthAt({ distance }: Spot) {
-    const { ring, circle } = ringSize(count);
+    const { ring, circle } = ringSize(slots);
     const inner = ring - circle - 4;
     const outer = ring + circle + NAMES_END;
     if (distance < inner) return smooth(1 - (inner - distance) / FADE_INSIDE);
@@ -178,10 +178,8 @@ export function createRingView(
     return 1;
   }
 
-  const personAt = (angle: number) => mod(Math.round(angle / gap), count);
-
-  function pick(index: number) {
-    if (index === selected) return;
+  function pick(index: number | null) {
+    if (index === null || index === selected) return;
     selected = index;
     state.onPick(index);
   }
@@ -203,7 +201,7 @@ export function createRingView(
     if (jump || !following) {
       // Coming back somewhere else, the magnifier grows there instead of sliding over.
       if (!following && Math.abs(wrap(spot.angle - turn - focus)) > 0.2 && !jump) {
-        lens = createLens(count, focus, (power = 0));
+        lens = createLens(slots, focus, (power = 0));
       }
       focus = lens.back(spot.angle - turn);
       speed = 0;
@@ -220,7 +218,7 @@ export function createRingView(
     lastAngle = spot.angle;
     lastTime = event.timeStamp;
     powerGoal = strength;
-    if (strength > PICK_STRENGTH) pick(personAt(focus));
+    if (strength > PICK_STRENGTH) pick(personAt(focus, count));
     requestDraw();
   }
 
@@ -235,7 +233,7 @@ export function createRingView(
       held = true;
       return;
     }
-    const index = personAt(lens.back(lastAngle - turn));
+    const index = personAt(lens.back(lastAngle - turn), count);
     if (index === selected) {
       held = false;
       follow(event, true);
@@ -327,7 +325,7 @@ export function createRingView(
     },
     goTo(index) {
       selected = index;
-      focus = index * gap;
+      focus = angleOf(index, count);
       powerGoal = 1;
       following = false;
       requestDraw();
