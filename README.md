@@ -2,7 +2,7 @@
 
 A ring of personal websites by University of Waterloo Faculty of Mathematics students and alumni. Our goal is to connect and expand the network, socially and visually, of all students, past or present, in North America's only dedicated math faculty.
 
-Find us [here](https://uw-math-webring.jerryzeng59.workers.dev).
+Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 
 ## How to join
 
@@ -14,9 +14,9 @@ If you study or studied math at Waterloo and have your own website, we'd love to
 
    ```html
    <nav aria-label="Waterloo Math Ring">
-     <a href="https://uw-math-webring.jerryzeng59.workers.dev/prev/your-id">previous</a>,
-     <a href="https://uw-math-webring.jerryzeng59.workers.dev/">math ring</a>,
-     <a href="https://uw-math-webring.jerryzeng59.workers.dev/next/your-id">next</a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-id">previous</a>,
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/">math ring</a>,
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-id">next</a>
    </nav>
    ```
 
