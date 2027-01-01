@@ -3,7 +3,7 @@ import { TAU } from './loop.ts';
 /**
  * The magnifier. It spreads out the people near `focus` and squeezes the rest
  * slightly, so the ring never changes size. The magnifying is strongest at the
- * centre and tapers off smoothly on both sides, like the macOS Dock.
+ * centre and tapers off on both sides.
  *
  * Circles sit at evenly spaced angles, in radians. `count` is how many there are. `out` turns one of those into
  * the angle it appears at, and `back` does the reverse.
@@ -11,7 +11,10 @@ import { TAU } from './loop.ts';
 export interface Lens {
   out(angle: number): number;
   back(angle: number): number;
-  /** How magnified a person is, from 0 (not at all) to 1 (at the centre). */
+  /**
+   * How much a person stands out, from 0 (not at all) to 1 (at the centre). It makes a peak:
+   * whoever is at the centre sticks out, and the sides ease in to nothing.
+   */
   swell(angle: number): number;
   /** How many times more room a person gets than without the lens. */
   zoom(angle: number): number;
@@ -24,6 +27,8 @@ const LEAST_ZOOM = 1.5;
 /** The lens moves people this far to either side. Beyond it, nothing changes. */
 const EDGE = 1.6;
 const STEPS = 400;
+/** How much of the peak is the eased sides. The rest is only for whoever is at the centre. */
+const SIDES = 0.64;
 
 /** The same angle, between -π and π. */
 export const wrap = (angle: number) => angle - TAU * Math.round(angle / TAU);
@@ -85,10 +90,18 @@ export function createLens(count: number, focus: number, power: number): Lens {
   }
 
   const near = (angle: number) => bump(Math.abs(wrap(angle - focus)));
+  /** From 1 at the centre to 0 one person away. */
+  const tip = (distance: number) =>
+    distance < TAU / count ? (1 + Math.cos((distance * count) / 2)) / 2 : 0;
+  function swell(angle: number) {
+    const distance = Math.abs(wrap(angle - focus));
+    const side = Math.max(0, 1 - distance / (2 * width)) ** 1.7;
+    return power * (SIDES * side + (1 - SIDES) * tip(distance));
+  }
   return {
     out,
     back,
-    swell: (angle) => power * near(angle),
+    swell,
     zoom: (angle) => 1 + (peak - 1) * near(angle),
   };
 }

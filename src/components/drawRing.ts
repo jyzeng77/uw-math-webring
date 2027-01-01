@@ -63,7 +63,7 @@ interface Spot {
   thicker: number;
 }
 
-const LARGEST_NAME = 22;
+const LARGEST_NAME = 27;
 const EMPTY_NAME = 13;
 const LARGEST_EMPTY_NAME = 18;
 /** Written beside the empty circles, in turn. */
@@ -80,7 +80,9 @@ const INVITATIONS = [
 const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
 /** How far names can reach from the centre, and how much farther when magnified. */
 const NAME_LIMIT = 330;
-const NAME_LIMIT_EXTRA = 34;
+const MAGNIFIED_NAME_LIMIT = 364;
+/** Names longer than this, in letters' heights, are drawn smaller when it's crowded, so the sides of the peak are smooth. */
+const LONG_NAME = 14;
 const FADED = 0.12;
 /** Thickness of an empty circle's line, compared with a person's. */
 const EMPTY_LINE = 0.5;
@@ -286,11 +288,12 @@ function drawNames(
     const place = slot * gap;
     const swell = lens.swell(place);
     const resting = Math.min(person ? largestRestingName(people.length) : EMPTY_NAME, room * 0.8);
+    const restingLimit = Math.min(NAME_LIMIT, start + resting * LONG_NAME);
     const largest = person ? LARGEST_NAME : LARGEST_EMPTY_NAME;
     const size = Math.min(
       resting + (largest - resting) * swell,
-      room * lens.zoom(place) * 0.93,
-      (NAME_LIMIT + NAME_LIMIT_EXTRA * swell - start) / width,
+      room * lens.zoom(place) * (0.8 + 0.45 * swell),
+      (restingLimit + (MAGNIFIED_NAME_LIMIT - restingLimit) * swell - start) / width,
     );
     const { x, y } = pointAt(start + radius - circle, angle);
     const { flipped, shown } = labels[slot];
