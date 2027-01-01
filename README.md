@@ -9,7 +9,7 @@ Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 If you study or studied math at Waterloo and have your own website, we'd love to have you.
 
 1. **Fill in the [join form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** You'll need a GitHub account and a site that starts with `https://`. Your answers are public, so leave out anything private.
-2. **Wait for our reply.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your ID and your links.
+2. **Wait for our reply.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your ID and your widget.
 3. **Add the widget to your website.** It's our logo between two arrows, which lead to the previous and next person. Copy it from our reply. It looks like this, with your ID in place of `your-id`:
 
    ```html
@@ -26,5 +26,7 @@ If your website is dark, change `light` to `dark`. For black and white instead o
 Need to change your details or leave the ring? Fill in the [change form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=change.yml), from the same GitHub account you joined with if you can. Your links stay the same, even if your website moves.
 
 This is a student project, not affiliated with the University of Waterloo.
+
+Photo of the MC building, 1968: [University of Waterloo Archives](https://digital.library.uwaterloo.ca/uwdl-ba79d563-23bd-47d6-a4b1-871eb00f989f/math-building-exterior), Graphic Services fonds.
 
 Working on the site? Start with [docs/architecture.md](docs/architecture.md).

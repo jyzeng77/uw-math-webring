@@ -18,6 +18,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Drawing:** a circle for each person, coloured by graduation year, with their name outside it. Circles get smaller and overlap as people join, and the ring stays the same size.
 - **Empty circles:** the ring always has at least 36 circles. Until there are that many people, `src/lib/slots.ts` spreads them out and the rest are drawn as faint, empty circles, which can't be picked. Beside them are faint invitations such as "your name here", listed in `src/components/drawRing.ts`.
 - **Tie:** `src/components/drawTie.ts` draws a pink tie printed with LaTeX on its own canvas. Its size and place are set by `.tie` in `src/styles.css`, and the title and intro leave room for it.
+- **Photo:** the MC building in 1968, at the bottom of the window under the ring. It only shows on windows at least 900 pixels wide that are tall enough to leave room there, and it fades out before it reaches the ring's names or the list. It's made from [68-12-15_003](https://digital.library.uwaterloo.ca/uwdl-ba79d563-23bd-47d6-a4b1-871eb00f989f/math-building-exterior) in the University of Waterloo Archives, which is in the public domain. It was cropped to leave out the people in it, then coloured, faded and given scratches. Its size and place are at the end of `src/styles.css`.
 - **Goose:** decoration only. It honks when clicked, and when a search finds no one. It stands still for people who have asked their device for less motion.
 - **Magnifier:** the ring magnifies the part under the mouse, more strongly the more people there are. The names beside the picked one taper off in a smooth curve, and the picked one is slightly larger than the curve. Long names that aren't picked are drawn a little smaller and narrower, so the curve looks smooth. Names over 25 letters are cut off around the ring. It looks the same with a mouse and by touch. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle.
 - **Touch:** on a touchscreen, a finger on the circles moves the magnifier around the ring with it, and the closest person is picked. After a flick, the magnifier keeps going for a moment, then settles on someone. Tapping someone moves it to them. Swiping up or down anywhere but the circles scrolls the page.
@@ -43,7 +44,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. Either order can be reversed. The circle beside each name has the same colour as on the ring. Very long names continue on another line. Long addresses are cut off, and pointing at the row shows the whole address. On phones, addresses go under the names and are shown in full.
 - **Search:** name, program, year, website, or an interval of years such as `[2027, 2029)`. It also moves the ring to the first person found.
 - **Look:** wine, pink and mustard on cream. There is no dark version, so it looks the same in dark mode.
-- **Fonts:** `src/fonts.ts` holds the page back until the font has loaded, or for 2 seconds at most.
+- **Loading:** `src/assets.ts` holds the page back until the font has loaded, and the photo where it shows, or for 2 seconds at most.
 - **Stack:** React, TypeScript and Vite, with a Cloudflare Worker for the redirects. The ring is drawn on a 2D canvas.
 
 ## Run it
@@ -101,7 +102,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | --- | --- |
 | `src/main.tsx` | Starts the page, and picks between the homepage and a placeholder's page |
 | `src/site.ts` | Site name and the How to join address |
-| `src/fonts.ts` | Loads the font before the page shows |
+| `src/assets.ts` | Loads the font and the photo before the page shows |
 | `src/App.tsx` | The homepage: what's selected, what's searched for, and the layout |
 | `src/components/` | The pieces of the page, one per file |
 | `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The ring: its place on the page, its movement and clicks, and its drawing |

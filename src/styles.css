@@ -667,8 +667,10 @@ footer {
 
   main:not(.placeholder) {
     display: grid;
-    /* The ring is as large as the window's height allows. It has blank space around it, so it
-       can be close to the list and the side of the window. */
+    /* The ring's column is as large as the window's height allows. The ring leaves some room in it,
+       unless that would make the names too small. The photo's size goes by both. */
+    --column: min((min(100vw, 1440px) - 84px) / 2, 100vh - 48px);
+    --ring: min(var(--column), max(440px, var(--column) * 0.88));
     grid-template-columns: minmax(0, 1fr) min(50%, 100vh - 48px);
     grid-template-rows: auto 1fr;
     column-gap: 36px;
@@ -705,6 +707,8 @@ footer {
     grid-row: 1 / 3;
     grid-column: 2;
     align-self: start;
+    justify-self: center;
+    width: var(--ring);
     max-width: none;
     margin: 0;
   }
@@ -717,5 +721,40 @@ footer {
 
   .hint {
     font-size: clamp(13px, 2.9cqw, 16px);
+  }
+}
+
+/* The MC building in 1968, rising from the bottom of the window under the ring. Only for windows
+   tall enough to leave some room there. It fades out where it would reach the names or the list. */
+
+@media (min-width: 900px) and (max-aspect-ratio: 16 / 9),
+  (min-width: 1100px) and (min-height: 700px) {
+  main:not(.placeholder)::before {
+    /* From the bottom of the ring to the bottom of the window */
+    --room: calc(100vh - 52px - var(--ring));
+    --width: min(max(540px, (var(--room) - 6px) / 0.163), var(--column) * 1.53 + 80px, 1060px);
+    /* The middle of the building, which goes under the middle of the ring */
+    --middle: calc(var(--width) * 0.52);
+    --list-end: calc(var(--middle) - var(--column) / 2 - 36px);
+
+    content: '';
+    position: fixed;
+    z-index: -1;
+    right: calc(
+      max(0px, (100% - 1440px) / 2) + 36px + var(--column) / 2 + var(--middle) - var(--width)
+    );
+    bottom: 0;
+    width: var(--width);
+    aspect-ratio: 2200 / 670;
+    background: url('./mc-1968.webp') bottom / 100% auto no-repeat;
+    mask:
+      radial-gradient(
+        circle at var(--middle) calc(100% - var(--room) - var(--ring) / 2),
+        transparent calc(var(--ring) / 2 - 12px),
+        #000 calc(var(--ring) / 2 + 14px)
+      ),
+      linear-gradient(to right, transparent var(--list-end), #000 calc(var(--list-end) + 60px));
+    mask-composite: intersect;
+    pointer-events: none;
   }
 }
