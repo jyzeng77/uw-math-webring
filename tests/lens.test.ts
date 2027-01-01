@@ -31,6 +31,5 @@ test('people under the lens get enough room, whatever the size of the ring', () 
     assert.ok(lens.out(gap) > 0.08);
     assert.equal(lens.swell(0), 1);
     assert.equal(lens.swell(Math.PI), 0);
-    assert.ok(lens.reach > 0);
   }
 });

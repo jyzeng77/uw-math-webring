@@ -1,4 +1,5 @@
 import { createLens, wrap, type Lens } from '../lib/lens.ts';
+import { TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
 import { angleOf, personAt, slotCount } from '../lib/slots.ts';
 import {
@@ -50,6 +51,23 @@ const SLOW = 0.06;
 const FAST = 0.36;
 /** Dragging this far, in radians, lets go of someone held with a click. */
 const DRAG = 0.12;
+/** A finger this close to the circles spins the ring, in pixels. Farther away, moving up or down scrolls the page. */
+const FINGER_ROOM = 13;
+/** Moving slowly, a finger always has at least this many pixels for each person. */
+const FINGER_STEP = 8;
+/** Too close to the middle, a tiny movement would be a whole turn. In pixels. */
+const FINGER_LEAST_RADIUS = 25;
+/** A flick keeps the ring spinning. Speeds are in radians per millisecond. */
+const COAST_MS = 300;
+const FASTEST_SPIN = 0.02;
+const SLOWEST_SPIN = 0.0006;
+/** A finger that stops for this long before lifting isn't flicking. */
+const FLICK_MS = 80;
+/** Time the ring takes to settle on someone. Larger is slower. */
+const SETTLE_MS = 80;
+/** The short movement that shows the ring can be used: how long it takes, and how far it goes in radians. */
+const DEMO_MS = 1800;
+const DEMO_REACH = 0.7;
 /** Pixels a finger can wander and still count as a tap. */
 const TAP = 10;
 /** Time the magnifier takes to grow and shrink. Larger is slower. */
@@ -70,6 +88,10 @@ function smooth(value: number) {
  * only works near the ring. Move slowly and the ring gives way underneath, so
  * the magnified names hold still and each one is easy to land on. Move quickly
  * and you travel around the ring at full speed.
+ *
+ * By touch, the ring is a dial. The magnifier stays at the top, and the ring spins under
+ * it with the finger, picking whoever is at the top. It coasts after a flick, then settles
+ * on the closest person. Tapping someone spins the ring to them.
  *
  * `area` is the ring's square and gets the pointer events. Only draws when
  * something changes. Returns null if the browser can't draw on a canvas.
@@ -97,7 +119,7 @@ export function createRingView(
   /** Angle on the ring at the centre of the magnifier. */
   let focus = angleOf(selected, count);
   /** How far the whole ring is turned. */
-  let turn = 0;
+  let turn = hasMouse ? 0 : wrap(-focus);
   /** How strong the magnifier is and will be, from 0 to 1. Without a mouse there's no pointing, so it stays on. */
   let powerGoal = hasMouse ? 0 : 1;
   let power = powerGoal;
@@ -106,17 +128,29 @@ export function createRingView(
   let frame = 0;
   let lastFrameTime = 0;
 
-  /** The mouse is near the ring, or a finger is on the magnified part. */
+  /** Where the magnifier stays while the ring spins under it. */
+  let marker = 0;
+  /** How fast the ring is spinning by itself. */
+  let spin = 0;
+  /** Where on the ring the magnifier is settling. */
+  let settling: number | null = null;
+  /** When the demonstration started, and the angle it goes back to. */
+  let demo: { start: number; home: number } | null = null;
+
+  /** The mouse is near the ring, so the magnifier is following it. */
   let following = false;
   /** Someone is held with a click, so moving the mouse doesn't pick anyone else. */
   let held = false;
-  /** The mouse button is down, or a finger is turning the ring. */
+  /** The mouse button is down. */
   let pressed = false;
+  /** A finger is spinning the ring. */
   let turning = false;
   let tapStart: { x: number; y: number } | null = null;
   let lastAngle = 0;
   let lastTime = 0;
   let speed = 0;
+  /** How fast a finger is spinning the ring, in case it lets go. */
+  let flick = 0;
 
   /* Drawing */
 
@@ -135,9 +169,62 @@ export function createRingView(
     lastFrameTime = now;
     const arrived = reducedMotion.matches || Math.abs(powerGoal - power) < 0.01;
     power = arrived ? powerGoal : power + (powerGoal - power) * (1 - Math.exp(-elapsed / GROW_MS));
+    const moving = moveByItself(now, elapsed);
     lens = createLens(slots, focus, power);
     draw();
-    if (!arrived) requestDraw();
+    if (!arrived || moving) requestDraw();
+  }
+
+  /** Everything the ring does without a pointer. Returns whether there's more to come. */
+  function moveByItself(now: number, elapsed: number) {
+    if (demo) {
+      demo.start ||= now;
+      const time = Math.min(1, (now - demo.start) / DEMO_MS);
+      const away = DEMO_REACH * Math.sin(TAU * time) * (1 - time);
+      if (hasMouse) focus = wrap(demo.home + away);
+      else spinTo(demo.home + away);
+      if (time < 1) return true;
+      demo = null;
+      if (hasMouse) powerGoal = 0;
+      return hasMouse;
+    }
+    if (spin) {
+      spinTo(focus + spin * elapsed);
+      spin *= Math.exp(-elapsed / COAST_MS);
+      pick(personAt(focus, count, Infinity));
+      if (Math.abs(spin) < SLOWEST_SPIN) settle();
+      return true;
+    }
+    if (settling !== null) {
+      const left = wrap(settling - focus);
+      const there = reducedMotion.matches || Math.abs(left) < 0.002;
+      spinTo(there ? settling : focus + left * (1 - Math.exp(-elapsed / SETTLE_MS)));
+      if (there) settling = null;
+      return !there;
+    }
+    return false;
+  }
+
+  /** Spins the ring until an angle on it is under the magnifier. */
+  function spinTo(angle: number) {
+    focus = wrap(angle);
+    turn = wrap(marker - focus);
+  }
+
+  /** Stops anything the ring is doing by itself. */
+  function stopMoving() {
+    demo = null;
+    settling = null;
+    spin = 0;
+  }
+
+  /** Brings whoever is picked under the magnifier. */
+  function settle() {
+    stopMoving();
+    marker = wrap(focus + turn);
+    settling = angleOf(selected, count);
+    powerGoal = 1;
+    requestDraw();
   }
 
   /** Reads the colours and font, and measures the names again, for when the font arrives. */
@@ -177,6 +264,13 @@ export function createRingView(
     return 1;
   }
 
+  /** Whether a finger is on the circles, or close enough to have aimed for them. */
+  function isOnCircles({ pixels, distance }: Spot) {
+    const { ring, circle } = ringSize(slots);
+    const unit = distance ? pixels / distance : 1;
+    return Math.abs(distance - ring) * unit < circle * unit + FINGER_ROOM;
+  }
+
   function pick(index: number | null) {
     if (index === null || index === selected) return;
     selected = index;
@@ -186,7 +280,7 @@ export function createRingView(
   /** Lets the ring settle. Whoever was picked stays picked, so the link in the middle can be reached. */
   function letGo() {
     following = false;
-    if (held || !powerGoal) return;
+    if (held || demo || !powerGoal) return;
     powerGoal = 0;
     requestDraw();
   }
@@ -196,6 +290,7 @@ export function createRingView(
     const spot = locate(event);
     const strength = pressed ? 1 : strengthAt(spot);
     if (!strength) return letGo();
+    stopMoving();
 
     if (jump || !following) {
       // Coming back somewhere else, the magnifier grows there instead of sliding over.
@@ -244,33 +339,93 @@ export function createRingView(
 
   function onPointerDown(event: PointerEvent) {
     const spot = locate(event);
-    if ((event.target as Element).closest('a') || !strengthAt(spot)) return;
-    if (event.pointerType === 'mouse') return onMouseDown(event);
-
-    turning = Math.abs(wrap(spot.angle - turn - focus)) <= lens.reach;
-    if (turning) {
-      pressed = true;
-      area.setPointerCapture(event.pointerId);
-      follow(event, true);
-    } else {
-      tapStart = { x: event.clientX, y: event.clientY };
+    const onLink = (event.target as Element).closest('a') !== null;
+    if (event.pointerType === 'mouse') {
+      if (!onLink && strengthAt(spot)) onMouseDown(event);
+      return;
     }
+
+    // A long link can reach over the circles, where a finger should still spin the ring.
+    const { ring, circle } = ringSize(slots);
+    if (!event.isPrimary || !strengthAt(spot) || (onLink && spot.distance < ring - circle)) return;
+    tapStart = { x: event.clientX, y: event.clientY };
+    if (isOnCircles(spot)) grab(event);
+  }
+
+  /* Spinning by touch */
+
+  function grab(event: PointerEvent) {
+    stopMoving();
+    turning = true;
+    area.setPointerCapture(event.pointerId);
+    marker = wrap(focus + turn);
+    powerGoal = 1;
+    lastAngle = locate(event).angle;
+    lastTime = event.timeStamp;
+    speed = flick = 0;
+    requestDraw();
+  }
+
+  /** The ring stays under the finger. Only when it's crowded do slow movements turn it less, to land on one person. */
+  function spinWith(event: PointerEvent) {
+    const { angle, pixels } = locate(event);
+    const moved = pixels < FINGER_LEAST_RADIUS ? 0 : wrap(angle - lastAngle);
+    const elapsed = Math.max(1, event.timeStamp - lastTime);
+    speed = speed * 0.7 + ((Math.abs(moved) * pixels) / elapsed) * 0.3;
+    const least = Math.min(1, ((TAU / slots) * pixels) / FINGER_STEP);
+    const turned = -moved * (least + (1 - least) * smooth((speed - SLOW) / (FAST - SLOW)));
+    flick = flick * 0.6 + (turned / elapsed) * 0.4;
+    lastAngle = angle;
+    lastTime = event.timeStamp;
+    spinTo(focus + turned);
+    pick(personAt(focus, count, Infinity));
+    requestDraw();
+  }
+
+  /** Lets go of the ring, which coasts if it was flicked. */
+  function release(event: PointerEvent) {
+    const flicked = event.timeStamp - lastTime < FLICK_MS && Math.abs(flick) > SLOWEST_SPIN;
+    if (!flicked || reducedMotion.matches) return settle();
+    spin = Math.max(-FASTEST_SPIN, Math.min(FASTEST_SPIN, flick));
+    requestDraw();
+  }
+
+  /** Whether a finger has stayed in one place since it came down. */
+  function isTap(event: PointerEvent) {
+    return (
+      tapStart !== null && Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) < TAP
+    );
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (event.pointerType !== 'mouse') {
+      if (!event.isPrimary) return;
+      if (turning) return spinWith(event);
+      // Beside the circles, up and down scrolls the page, but sideways can still spin the ring.
+      if (!tapStart || isTap(event)) return;
+      const sideways = Math.abs(event.clientX - tapStart.x) > Math.abs(event.clientY - tapStart.y);
+      if (sideways) grab(event);
+      return;
+    }
     if (pressed && held && Math.abs(wrap(locate(event).angle - lastAngle)) > DRAG) held = false;
-    if (!held && (pressed || event.pointerType === 'mouse')) follow(event);
+    if (!held) follow(event);
   }
 
   function onPointerUp(event: PointerEvent) {
-    if (tapStart && Math.hypot(event.clientX - tapStart.x, event.clientY - tapStart.y) < TAP) {
-      follow(event, true);
+    if (event.pointerType !== 'mouse') {
+      if (!event.isPrimary) return;
+      if (isTap(event)) {
+        pick(personAt(lens.back(locate(event).angle - turn), count, Infinity));
+        settle();
+      } else if (turning) {
+        release(event);
+      }
     }
-    if (event.pointerType !== 'mouse') following = false;
     stopPressing();
   }
 
   function onPointerCancel() {
+    if (turning) settle();
     following = false;
     stopPressing();
   }
@@ -286,9 +441,9 @@ export function createRingView(
     letGo();
   }
 
-  /** A finger on the magnified part turns the ring. Anywhere else, it scrolls the page. */
-  function onTouchStart(event: TouchEvent) {
-    if (turning) event.preventDefault();
+  /** Keeps the page still while a finger spins the ring. */
+  function onTouch(event: TouchEvent) {
+    if (turning && event.cancelable) event.preventDefault();
   }
 
   area.addEventListener('pointerdown', onPointerDown);
@@ -296,11 +451,26 @@ export function createRingView(
   area.addEventListener('pointerup', onPointerUp);
   area.addEventListener('pointercancel', onPointerCancel);
   area.addEventListener('pointerleave', onPointerLeave);
-  area.addEventListener('touchstart', onTouchStart, { passive: false });
+  area.addEventListener('touchstart', onTouch, { passive: false });
+  area.addEventListener('touchmove', onTouch, { passive: false });
 
   refresh();
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
+
+  // Once most of the ring is in view, it moves a little to show that it can.
+  const demoObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      demoObserver.disconnect();
+      if (reducedMotion.matches || following || turning || spin || settling !== null) return;
+      demo = { start: 0, home: focus };
+      powerGoal = 1;
+      requestDraw();
+    },
+    { threshold: 0.6 },
+  );
+  demoObserver.observe(area);
 
   // A canvas doesn't redraw itself when a font arrives. If one fails, the fallback font is drawn.
   let destroyed = false;
@@ -324,21 +494,25 @@ export function createRingView(
     },
     goTo(index) {
       selected = index;
+      following = false;
+      if (!hasMouse) return settle();
+      stopMoving();
       focus = angleOf(index, count);
       powerGoal = 1;
-      following = false;
       requestDraw();
     },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      demoObserver.disconnect();
       area.removeEventListener('pointerdown', onPointerDown);
       area.removeEventListener('pointermove', onPointerMove);
       area.removeEventListener('pointerup', onPointerUp);
       area.removeEventListener('pointercancel', onPointerCancel);
       area.removeEventListener('pointerleave', onPointerLeave);
-      area.removeEventListener('touchstart', onTouchStart);
+      area.removeEventListener('touchstart', onTouch);
+      area.removeEventListener('touchmove', onTouch);
     },
   };
 }
