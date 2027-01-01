@@ -113,8 +113,8 @@ header p {
   --length: clamp(190px, 64vw, 250px);
   position: absolute;
   top: 0;
-  right: 14px;
-  width: calc(var(--length) * 0.44);
+  right: 8px;
+  width: calc(var(--length) * 0.49);
   height: var(--length);
   font-family: 'CMU Typewriter Text', monospace;
   pointer-events: none;
