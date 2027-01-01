@@ -2,6 +2,8 @@
 
 A ring of personal websites by students and alumni of the University of Waterloo's Faculty of Mathematics. Our goal is to connect and expand, socially and visually, the network of students from North America's only dedicated math faculty.
 
+> *This is a student project, not affiliated with the University of Waterloo.*
+
 Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 
 ## How to join
@@ -14,7 +16,7 @@ If you study or studied math at Waterloo and have your own website, we'd love to
 
 ## Your Widget
 
-Your widget is how you allow visitors to your site go through the ring.
+Your widget is how visitors of your site access other ring members' sites.
 
 It looks like this:
 
@@ -28,16 +30,18 @@ It looks like this:
    </div>
    ```
 
-Replace `your-site-here` with the website you joined with, such as `ada.com` or `uwaterloo.ca/~ada`. In our reply, that's already done for you.
+Replace `your-site-here` with the personal website link you joined with (this is your ID). In our reply, that's already done for you.
 
-There are four versions of the logo. To switch, change `logo-light` in the code to one of the others:
+### Logo Variants
+
+There are four versions of the logo. To switch, change `logo-light` in the code to:
 
 - [`logo-light`](https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg), in colour for light websites
 - [`logo-dark`](https://uw-math-webring.jerryzeng.workers.dev/logo-dark.svg), in colour for dark websites
 - [`logo-black`](https://uw-math-webring.jerryzeng.workers.dev/logo-black.svg)
 - [`logo-white`](https://uw-math-webring.jerryzeng.workers.dev/logo-white.svg)
 
-These are the original SVG files, so you can download one, change it and use your own copy. Style the rest however you like too, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+These are the original SVG files. Feel free to style them however you like. 
 
 ## Modify, Add, or Delete Information
 
@@ -51,10 +55,8 @@ This project was inspired by the [CS webring](https://github.com/JusGu/uwatering
 
 ## License
 
-The code is under the [MIT License](LICENSE). That doesn't cover members' names and details. The fonts are under the [SIL Open Font License](https://openfontlicense.org), and the photo of the MC building is in the public domain.
+The code is under the [MIT License](LICENSE). That doesn't cover members' names and details. Fonts are under the [SIL Open Font License](https://openfontlicense.org). The photo of the MC building is in the public domain.
 
 ## Contribute
 
 Working on the site? Start with [docs/architecture.md](docs/architecture.md).
-
-> *This is a student project, not affiliated with the University of Waterloo.*
