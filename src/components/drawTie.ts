@@ -3,14 +3,17 @@
  * Everything is in fractions of the tie's length, with zero at the middle of its top edge.
  */
 
-const TILT_DEGREES = -3;
+/** Above zero, the bottom swings to the left. */
+const TILT_DEGREES = 14;
+/** How far the middle of the top edge is from the canvas's left. The bottom needs the rest of the room. */
+const TOP_FROM_LEFT = 0.39;
 const FONT_SIZE = 1 / 31;
 const STRIPE_GAP = 0.17;
 const STRIPE_SLOPE = 0.7;
 
 const KNOT = [
-  [-0.085, -0.01],
-  [0.085, -0.01],
+  [-0.09, -0.05],
+  [0.09, -0.05],
   [0.056, 0.12],
   [-0.056, 0.12],
 ];
@@ -58,7 +61,7 @@ export function drawTie(canvas: HTMLCanvasElement) {
   const knot = outline(KNOT, length);
   const blade = outline(BLADE, length);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.translate(width / 2, 0);
+  ctx.translate(length * TOP_FROM_LEFT, 0);
   ctx.rotate((TILT_DEGREES * Math.PI) / 180);
   const cloth = new Path2D();
   cloth.addPath(knot);
@@ -82,7 +85,7 @@ export function drawTie(canvas: HTMLCanvasElement) {
   ctx.clip(cloth);
   ctx.fillStyle = colour('--tie-text');
   let used = 0;
-  for (let y = 0; y < length; y += lineHeight) {
+  for (let y = -lineHeight; y < length; y += lineHeight) {
     for (let x = -width / 2; x < width / 2; x += characterWidth) {
       ctx.fillText(TEXT[used++ % TEXT.length], x, y);
     }
