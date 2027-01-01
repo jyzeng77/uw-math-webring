@@ -19,25 +19,16 @@ Your widget is how you allow visitors to your site go through the ring.
 It looks like this, with the website you joined with in place of `your-website.com`:
 
    ```html
-   <style>
-     #math-ring { display: flex; align-items: center; gap: 12px; font-size: 24px; }
-     #math-ring a { color: inherit; text-decoration: none; border: 0; }
-     #math-ring a:hover { opacity: 0.6; }
-     #math-ring svg { display: block; }
-   </style>
-   <nav id="math-ring" aria-label="Waterloo Math Ring">
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-website.com" aria-label="Previous site">←</a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/" aria-label="Waterloo Math Ring">
-       <svg width="40" height="40" viewBox="0 0 64 64">
-         <path fill="currentColor" d="M32 1a31 31 0 1 0 0 62 31 31 0 0 0 0-62m0 5a26 26 0 1 1 0 52 26 26 0 0 1 0-52"/>
-         <path fill="#ea8397" d="M27 11h10l-2 9h-6zm2 11h6l6 25-9 8-9-8z"/>
-       </svg>
+   <div style="display: flex; align-items: center; gap: 8px">
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-website.com" style="text-decoration: none">←</a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev">
+       <img src="https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg" alt="Waterloo Math Ring" width="32" style="display: block">
      </a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-website.com" aria-label="Next site">→</a>
-   </nav>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-website.com" style="text-decoration: none">→</a>
+   </div>
    ```
 
-It takes on your website's text colour, so it works on light and dark sites. For a tie in the same colour, change `#ea8397` to `currentColor`. Or style it however you like, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+If your website is dark, change `logo-light` to `logo-dark`. There's also `logo-black` and `logo-white`. Style it however you like, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
 ## Modify, Add, or Delete Information
 

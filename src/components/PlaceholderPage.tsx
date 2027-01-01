@@ -13,22 +13,12 @@ export default function PlaceholderPage({ id, name, opening }: Placeholder) {
         your own website here instead.
       </p>
       <JoinLink>Join the ring</JoinLink>
-      <nav id="math-ring" aria-label={SITE_NAME}>
-        <a href={`/prev/${id}`} aria-label="Previous site">
-          ←
+      <nav aria-label={SITE_NAME}>
+        <a href={`/prev/${id}`}>←</a>
+        <a href="/">
+          <img src="/logo-light.svg" alt={SITE_NAME} width="32" />
         </a>
-        <a href="/" aria-label={SITE_NAME}>
-          <svg width="40" height="40" viewBox="0 0 64 64">
-            <path
-              fill="currentColor"
-              d="M32 1a31 31 0 1 0 0 62 31 31 0 0 0 0-62m0 5a26 26 0 1 1 0 52 26 26 0 0 1 0-52"
-            />
-            <path fill="#ea8397" d="M27 11h10l-2 9h-6zm2 11h6l6 25-9 8-9-8z" />
-          </svg>
-        </a>
-        <a href={`/next/${id}`} aria-label="Next site">
-          →
-        </a>
+        <a href={`/next/${id}`}>→</a>
       </nav>
     </main>
   );

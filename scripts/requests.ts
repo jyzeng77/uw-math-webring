@@ -289,7 +289,7 @@ Add this to your website. The links will start working in a few minutes, once th
 \`\`\`html
 ${links}\`\`\`
 
-It takes on your website's text colour. For a tie in the same colour, change \`#ea8397\` to \`currentColor\`. Or style it however you like, as long as the links stay the same.
+If your website is dark, change \`logo-light\` to \`logo-dark\`. There's also \`logo-black\` and \`logo-white\`. Style it however you like, as long as the links stay the same.
 `;
 }
 

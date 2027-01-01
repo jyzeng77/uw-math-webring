@@ -565,28 +565,19 @@ footer {
   margin-top: 24px;
 }
 
+/* The widget, styled as in the README */
 .placeholder nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 44px;
 }
 
-/* The widget, styled as in the README */
-#math-ring {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 24px;
-}
-
-#math-ring a {
-  color: inherit;
+.placeholder nav a {
   text-decoration: none;
 }
 
-#math-ring a:hover {
-  opacity: 0.6;
-}
-
-#math-ring svg {
+.placeholder nav img {
   display: block;
 }
 
