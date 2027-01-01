@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** testing on a temporary address, not launched. This is a student project, not affiliated with the University of Waterloo.
+**Status:** public, on a temporary address. This is a student project, not affiliated with the University of Waterloo.
 
 How the project is organized and the mechanics of how each part works together.
 

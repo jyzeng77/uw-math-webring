@@ -13,9 +13,9 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 ## At launch
 
 - [x] Check the files and commit history for anything private
-- [ ] Make the repo public. Students can't open the README or the join form until then.
-- [ ] Try the join form from start to finish. Its automation was rewritten after the last real request.
-- [ ] Try the change form from start to finish: change a detail, then leave. It hasn't had a real request yet.
+- [x] Make the repo public
+- [x] Try a join request from start to finish
+- [x] Try a change request from start to finish: change a detail, then leave
 - [x] Link to how to join from the site
 
 Docs we could write:
