@@ -110,10 +110,10 @@ header p {
    The title and intro keep clear of it, so it's never covered. */
 
 .tie {
-  --length: clamp(190px, 64vw, 250px);
+  --length: clamp(170px, 58vw, 226px);
   position: absolute;
   top: 0;
-  right: 8px;
+  right: 4px;
   width: calc(var(--length) * 0.49);
   height: var(--length);
   font-family: 'CMU Typewriter Text', monospace;
@@ -695,7 +695,7 @@ footer {
 
   /* On the right of the first column */
   .tie {
-    --length: clamp(200px, 23.5vw, 300px);
+    --length: clamp(180px, 22vw, 300px);
     grid-column: 1 / 2;
     right: 6px;
   }

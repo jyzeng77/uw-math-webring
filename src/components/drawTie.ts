@@ -3,10 +3,10 @@
  * Everything is in fractions of the tie's length, with zero at the middle of its top edge.
  */
 
-/** Below zero, the bottom swings to the right. */
-const TILT_DEGREES = -14;
+/** Above zero, the bottom swings to the left. */
+const TILT_DEGREES = 14;
 /** How far the middle of the top edge is from the canvas's left. The bottom needs the rest of the room. */
-const TOP_FROM_LEFT = 0.1;
+const TOP_FROM_LEFT = 0.39;
 const FONT_SIZE = 1 / 31;
 const STRIPE_GAP = 0.17;
 const STRIPE_SLOPE = 0.7;
