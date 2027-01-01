@@ -34,7 +34,8 @@ December 2026.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
 - Once a request is approved, GitHub adds the person automatically.
-- A member's ID is their domain for now, an idea from the CS Webring.
+- Members change their details or leave the ring through a form too, and that is automated as well.
+- A member's ID is the full address of their website, such as `uwaterloo.ca/~ada`, so people who share a domain each have their own. It replaced using only the domain, an idea from the CS Webring.
 - Three placeholder members have pages on this site, with ring links, that ask people in math to join. They leave the list by themselves once there are at least 5 real members.
 - The join form asks for graduation term as well as year.
 - Replaced designs: a directory with three switchable styles, then a pink loop shaped by graduation year. A ring drawn as a pink tie was tried in a mockup and dropped: too unserious, and not ring-like.

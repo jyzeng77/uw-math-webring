@@ -1,0 +1,68 @@
+name: Change your details or leave
+description: For members whose website or details have changed, or who want to leave the webring
+title: "Change: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public.** Please don't include your student number, email address or anything else private.
+
+        If you can, send it from the GitHub account you joined with, so we know it's you.
+  - type: input
+    id: member
+    attributes:
+      label: Member ID
+      description: The part after `/next/` or `/prev/` in the links on your website. It stays the same even if your website moves.
+      placeholder: ada.example
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type of request
+      description: If you leave, we take you off the site and the ring. Your entry stays in our public member file, marked as inactive, so any links still on your website keep working.
+      options:
+        - Change my details
+        - Leave the ring
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ### What's changing?
+
+        Only fill in what's different. Anything you leave blank stays as it is. If you're leaving, skip this part.
+  - type: input
+    id: name
+    attributes:
+      label: New name
+  - type: input
+    id: website
+    attributes:
+      label: New website
+      description: It needs to start with https://
+      placeholder: https://
+  - type: input
+    id: program
+    attributes:
+      label: New math program
+  - type: input
+    id: year
+    attributes:
+      label: New graduation year
+  - type: dropdown
+    id: term
+    attributes:
+      label: New graduation term
+      description: Winter is January to April, spring is May to August, and fall is September to December.
+      options:
+        - Winter
+        - Spring
+        - Fall
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Please confirm
+      options:
+        - label: This is my own entry on the webring.
+          required: true

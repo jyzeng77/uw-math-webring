@@ -108,6 +108,20 @@ test('a domain works as an id', () => {
   );
 });
 
+test('people who share a domain have their own links', () => {
+  const ids = ['uwaterloo.ca', 'uwaterloo.ca/~ada', 'uwaterloo.ca/~bob'];
+  const data = {
+    members: ids.map((id, i) => ({ ...person(id), website: `https://p${i}.example/` })),
+  };
+  const next = (path: string) =>
+    handleNavigation(request(`/next/${path}`), data)?.headers.get('Location');
+  assert.equal(next('uwaterloo.ca'), 'https://p1.example/');
+  for (const path of ['uwaterloo.ca/~ada', 'uwaterloo.ca/~ada/', 'uwaterloo.ca/%7EAda'])
+    assert.equal(next(path), 'https://p2.example/', path);
+  assert.equal(next('uwaterloo.ca/~bob'), 'https://p0.example/');
+  assert.equal(next('uwaterloo.ca/~cy'), null);
+});
+
 test('redirects are temporary and uncacheable; HEAD has no body', async () => {
   const data = crowd(3),
     response = handleNavigation(request('/next/p0'), data)!;

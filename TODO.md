@@ -16,6 +16,7 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 
 - [ ] Check the files and commit history for anything private, then make the repo public. Students can't open the README or the join form until then.
 - [ ] Test the join form. It only appears once it is on `main`.
+- [ ] Try the change form from start to finish: change a detail, then leave. It also only appears once it is on `main`.
 - [x] Link to how to join from the site
 
 Docs we could write:

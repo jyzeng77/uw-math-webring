@@ -10,7 +10,7 @@ test('placeholders are marked, have their own ids and are reached on this site',
   for (const { id, sample, website } of placeholders) {
     assert.ok(sample);
     assert.equal(website, `/${id}`);
-    // Real ids are domains, so they always have a dot and can't clash.
+    // Real ids start with a domain, so they always have a dot and can't clash.
     assert.ok(!id.includes('.'));
   }
   const data = { members: [person('a', 2010), placeholders[0]] };
