@@ -147,7 +147,7 @@ header p {
 }
 
 /* Inside the ring, with room around it. Sizes go by the ring's width (cqw), and a long word or
-   address gets smaller to fit. --letters comes from SelectedMember.tsx. */
+   address gets smaller to fit. --letters comes from SelectedMember.tsx and SiteLink.tsx. */
 .picked {
   z-index: 1;
   --room: 38cqw;
@@ -180,8 +180,12 @@ header p {
 .picked a {
   font-size: clamp(var(--smallest), var(--room) / (var(--letters) * 0.56), var(--site));
   white-space: nowrap;
-  /* Holding it opens the browser's preview, which has the whole address */
   -webkit-touch-callout: default;
+}
+
+/* Holding it shows the whole address instead of the phone's menu */
+.picked a.shortened {
+  -webkit-touch-callout: none;
 }
 
 /* The whole address, when the link only shows part of it */
@@ -200,6 +204,7 @@ header p {
   pointer-events: none;
 }
 
+.picked .address.shown,
 .picked a:focus-visible + .address {
   display: block;
 }
@@ -207,6 +212,14 @@ header p {
 @media (hover: hover) {
   .picked a:hover + .address {
     display: block;
+  }
+}
+
+/* Above everything, where a finger on the link doesn't cover it */
+@media (hover: none) {
+  .picked .address {
+    top: auto;
+    bottom: calc(100% + 6px);
   }
 }
 
