@@ -1,5 +1,6 @@
 {
   "members": [
-    {"id":"jerryzeng.dev","name":"Jerry Zeng","website":"https://jerryzeng.dev/","program":"Undeclared","graduationYear":2030,"graduationTerm":"winter","sample":false,"active":true}
+    {"id":"jerryzeng.dev","name":"Jerry Zeng","website":"https://jerryzeng.dev/","program":"Undeclared","graduationYear":2030,"graduationTerm":"winter","sample":false,"active":true},
+    {"id":"example.com/webring-test","name":"Test Person (please ignore)","website":"https://example.com/webring-test","program":"Test","graduationYear":2028,"graduationTerm":"fall","sample":false,"active":true}
   ]
 }
