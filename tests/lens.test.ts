@@ -27,9 +27,12 @@ test('the lens keeps everyone in order, and back undoes out', () => {
 test('people under the lens get enough room, whatever the size of the ring', () => {
   for (const count of [36, 60, 120, 300]) {
     const gap = TAU / count;
-    const lens = createLens(count, 0, 1);
-    assert.ok(lens.out(gap) > 0.08);
-    assert.equal(lens.swell(0), 1);
-    assert.equal(lens.swell(Math.PI), 0);
+    for (const peaked of [false, true]) {
+      const lens = createLens(count, 0, 1, peaked);
+      assert.ok(lens.out(gap) > 0.08);
+      assert.equal(lens.swell(0), 1);
+      assert.ok(lens.swell(gap) < 1);
+      assert.equal(lens.swell(Math.PI), 0);
+    }
   }
 });

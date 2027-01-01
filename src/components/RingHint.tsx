@@ -9,7 +9,7 @@ export default function RingHint({ hidden }: { hidden: boolean }) {
         <svg viewBox="0 0 20 20" width="13" height="13">
           <path d="M16.5 6.5A7.5 7.5 0 1 0 17.5 11M17 2.5v4.3h-4.3" />
         </svg>{' '}
-        spin me
+        drag me
       </span>
       <span className="for-mouse">hover over me</span>
     </p>

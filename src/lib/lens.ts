@@ -3,7 +3,8 @@ import { TAU } from './loop.ts';
 /**
  * The magnifier. It spreads out the people near `focus` and squeezes the rest
  * slightly, so the ring never changes size. The magnifying is strongest at the
- * centre and tapers off on both sides.
+ * centre and tapers off on both sides. It does so in a wide curve like the macOS Dock,
+ * or if `peaked`, in a peak that only whoever is at the centre sticks out of.
  *
  * Circles sit at evenly spaced angles, in radians. `count` is how many there are. `out` turns one of those into
  * the angle it appears at, and `back` does the reverse.
@@ -11,10 +12,7 @@ import { TAU } from './loop.ts';
 export interface Lens {
   out(angle: number): number;
   back(angle: number): number;
-  /**
-   * How much a person stands out, from 0 (not at all) to 1 (at the centre). It makes a peak:
-   * whoever is at the centre sticks out, and the sides ease in to nothing.
-   */
+  /** How much a person stands out, from 0 (not at all) to 1 (at the centre). */
   swell(angle: number): number;
   /** How many times more room a person gets than without the lens. */
   zoom(angle: number): number;
@@ -42,7 +40,7 @@ function halfWidth(count: number) {
 }
 
 /** `power` runs from 0, where the lens does nothing, to 1. */
-export function createLens(count: number, focus: number, power: number): Lens {
+export function createLens(count: number, focus: number, power: number, peaked = false): Lens {
   const peak = 1 + (Math.max(LEAST_ZOOM, ROOMY / (TAU / count)) - 1) * power;
   const width = halfWidth(count);
 
@@ -94,6 +92,7 @@ export function createLens(count: number, focus: number, power: number): Lens {
   const tip = (distance: number) =>
     distance < TAU / count ? (1 + Math.cos((distance * count) / 2)) / 2 : 0;
   function swell(angle: number) {
+    if (!peaked) return power * near(angle);
     const distance = Math.abs(wrap(angle - focus));
     const side = Math.max(0, 1 - distance / (2 * width)) ** 1.7;
     return power * (SIDES * side + (1 - SIDES) * tip(distance));
