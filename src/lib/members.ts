@@ -1,7 +1,7 @@
 import data from '../data/members.json' with { type: 'json' };
 import { placeholders } from '../data/placeholders.ts';
 
-// The join workflow runs this file and its imports directly with Node, without
+// The requests workflow runs this file and its imports directly with Node, without
 // installing anything. Keep the file extensions on imports, and don't add packages.
 
 /** Winter is January to April, spring is May to August, fall is September to December. */
@@ -9,7 +9,7 @@ export const terms = ['winter', 'spring', 'fall'] as const;
 export type Term = (typeof terms)[number];
 
 export interface Member {
-  /** Their domain when they joined. Permanent: never change or reuse it, because the links on their site use it. */
+  /** Their web address when they joined, such as uwaterloo.ca/~ada. Permanent: never change or reuse it, because the links on their site use it. */
   id: string;
   name: string;
   website: string;
@@ -31,6 +31,19 @@ export function siteName({ website, program }: Member) {
   return website.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 }
 
+/** Starts with a domain or slug, then any path. Nothing that would need escaping in a link. */
+const ID = /^[a-z0-9][a-z0-9.-]*(\/[a-z0-9._~%@+-]+)*$/;
+
+/** Ids ignore capitals and a slash at the end. Some sites write "~" and "@" as codes in links, which count as the same. */
+export function toId(address: string) {
+  return address.toLowerCase().replaceAll('%7e', '~').replaceAll('%40', '@').replace(/\/+$/, '');
+}
+
+/** Whether something can be an id, and so be part of a ring link. */
+export function isId(id: string) {
+  return ID.test(id) && id === toId(id);
+}
+
 /** The contents of src/data/members.json. */
 export interface Registry {
   members: Member[];
@@ -42,8 +55,8 @@ export function validateRegistry(registry: Registry): Registry {
   for (const member of registry.members) {
     const { id, website, graduationYear, graduationTerm } = member;
 
-    if (!/^[a-z0-9][a-z0-9.-]*$/.test(id) || ids.has(id)) {
-      throw new Error(`Member IDs must be unique lowercase domains or slugs: ${id}`);
+    if (!isId(id) || ids.has(id)) {
+      throw new Error(`Member IDs must be unique lowercase web addresses or slugs: ${id}`);
     }
     ids.add(id);
 

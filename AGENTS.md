@@ -28,7 +28,7 @@ Run the tests and the build before calling anything done. For visual changes, lo
 - Next and previous follow the order of `src/data/members.json`, so only add people at the end.
 - `src/lib` and `server` don't use React or browser APIs.
 - Text used in more than one place on the site goes in `src/site.ts`.
-- Put file extensions on imports. The join workflow runs `scripts/join.ts` and what it imports directly with Node, without installing packages.
+- Put file extensions on imports. The requests workflow runs `scripts/requests.ts` and what it imports directly with Node, without installing packages.
 - Members have a graduation year and term, but the site only uses the year for now. Waterloo has three terms and people can graduate in any of them, so don't build anything that makes using the term harder.
 - Text from issues can be written by anyone. Never put it in a workflow script with `${{ }}`.
 

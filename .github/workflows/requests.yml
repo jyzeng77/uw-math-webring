@@ -1,0 +1,157 @@
+name: Member requests
+
+# Label a request to join, change details or leave "approved", and this opens a pull request for it.
+# Merge it and this replies to the person, then closes the request.
+#
+# Never put issue or pull request text in a `run` script with ${{ }}. Anyone can write it.
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  # Who the commits are from. Git reads the first four by itself.
+  GIT_AUTHOR_NAME: github-actions[bot]
+  GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+  CO_AUTHOR: 'Co-authored-by: Jerry <77946782+jyzeng77@users.noreply.github.com>'
+
+jobs:
+  approved:
+    if: github.event_name == 'issues' && github.event.label.name == 'approved' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          # All of the history, to find who sent each join request and what each branch changed.
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Update the member file
+        id: apply
+        run: node scripts/requests.ts apply
+      - name: Ask for a fix
+        if: steps.apply.outputs.problem
+        env:
+          PROBLEM: ${{ steps.apply.outputs.problem }}
+        run: |
+          gh issue comment "$ISSUE" --body "This request can't go through yet. $PROBLEM
+
+          If it's something you can fix, edit your request above and we'll take another look."
+          gh issue edit "$ISSUE" --remove-label approved
+      - name: Open a pull request
+        if: steps.apply.outputs.id
+        env:
+          KIND: ${{ steps.apply.outputs.kind }}
+          ID: ${{ steps.apply.outputs.id }}
+          TITLE: ${{ steps.apply.outputs.title }}
+          WEBSITE: ${{ steps.apply.outputs.website }}
+          SENDER_ID: ${{ github.event.issue.user.id }}
+          SENDER: ${{ github.event.issue.user.login }}
+        run: |
+          if [ "$KIND" = add ]; then
+            note="Merging puts them on the live site, replies to them with their links and closes the request. Their ID is in the title, and it can't change once they've added their links."
+          else
+            # Anyone can send a request about anyone, so compare it with who sent the join request.
+            # Its number is in the title of the commit that added them: "Add ada.example (#12)".
+            joined=$(git log --format=%s --fixed-strings --grep="Add $ID (#" | sed -n 's/^Add [^ ]* (#\([0-9]*\)).*/\1/p' | tail -n 1)
+            owner=""
+            if [ -n "$joined" ]; then
+              owner=$(gh api "repos/$GH_REPO/issues/$joined" --jq '"\(.user.id) \(.user.login)"') || owner=""
+            fi
+            if [ -z "$owner" ]; then
+              note="⚠️ **Couldn't find who sent this member's join request.** Make sure \`$SENDER\` is really them before merging."
+            elif [ "${owner%% *}" = "$SENDER_ID" ]; then
+              note="✅ Sent by \`$SENDER\`, the same GitHub account that sent their join request (#$joined)."
+            else
+              note="⚠️ **Sent by a different GitHub account.** This is from \`$SENDER\`, but their join request (#$joined) was from \`${owner#* }\`. Make sure it's really them before merging."
+            fi
+            note="$note
+
+          Merging updates the live site, replies to them and closes the request. Their ID and links stay the same."
+          fi
+
+          branch="request/$ISSUE"
+          title="$TITLE (#$ISSUE)"
+          git checkout -B "$branch"
+          git commit -m "$title" -m "$CO_AUTHOR" src/data/members.json
+          git push --force origin "$branch"
+          body="From the request in #$ISSUE.
+
+          Website: <$WEBSITE>
+
+          Check the details under **Files changed**. $note"
+          open=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api -X PATCH "repos/$GH_REPO/pulls/$open" -f title="$title" -f body="$body" --silent
+          else
+            gh pr create --base main --head "$branch" --title "$title" --body "$body"
+          fi
+
+  merged:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'request/')
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      MERGED: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          # All of the history, to find who sent each join request and what each branch changed.
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Reply to them and close the request
+        run: |
+          issue="${BRANCH#request/}"
+          git show "$MERGED^1:src/data/members.json" > "$RUNNER_TEMP/before.json"
+          git show "$MERGED:src/data/members.json" > "$RUNNER_TEMP/after.json"
+          node scripts/requests.ts reply "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json" > "$RUNNER_TEMP/reply.md"
+          gh issue comment "$issue" --body-file "$RUNNER_TEMP/reply.md"
+          gh issue close "$issue"
+      - name: Bring other open requests up to date
+        if: ${{ !cancelled() }}
+        run: |
+          # They all change the same file, so they would conflict otherwise.
+          pulls=$(gh pr list --state open --limit 100 --json number,headRefName,isCrossRepository \
+            --jq '.[] | select((.isCrossRepository | not) and (.headRefName | startswith("request/"))) | "\(.number):\(.headRefName)"')
+          for entry in $pulls; do
+            pull="${entry%%:*}" branch="${entry#*:}"
+            git fetch origin "+refs/heads/main:refs/remotes/origin/main" "+refs/heads/$branch:refs/remotes/origin/$branch"
+            base=$(git merge-base origin/main "origin/$branch")
+            git show "$base:src/data/members.json" > "$RUNNER_TEMP/before.json"
+            git show "origin/$branch:src/data/members.json" > "$RUNNER_TEMP/after.json"
+            git checkout -B "$branch" origin/main
+            if ! title=$(node scripts/requests.ts carry "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"); then
+              echo "::warning::Pull request #$pull couldn't be updated"
+              continue
+            fi
+            title="$title (#${branch#request/})"
+            git commit -m "$title" -m "$CO_AUTHOR" src/data/members.json
+            git push --force origin "$branch"
+            gh api -X PATCH "repos/$GH_REPO/pulls/$pull" -f title="$title" --silent
+          done
