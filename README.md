@@ -1,6 +1,6 @@
 # Waterloo Math Ring
 
-A ring of personal websites by students and alumni of the University of Waterloo's Faculty of Mathematics. Our goal is to connect and expand, both socially and visually, the network of all students past and present at North America's only dedicated math faculty.
+A ring of personal websites by University of Waterloo math students and alumni. Our goal is to connect and expand, socially and visually, the network of students past and present at North America's only dedicated math faculty.
 
 Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 
