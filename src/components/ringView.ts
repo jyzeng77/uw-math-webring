@@ -1,8 +1,10 @@
+import { createLabels, updateLabels } from '../lib/labels.ts';
 import { createLens, wrap, type Lens } from '../lib/lens.ts';
 import { TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
 import { angleOf, personAt, slotCount } from '../lib/slots.ts';
 import {
+  circleAngles,
   describePeople,
   drawRing,
   OVERHANG,
@@ -124,6 +126,7 @@ export function createRingView(
   let powerGoal = hasMouse ? 0 : 1;
   let power = powerGoal;
   let lens: Lens = createLens(slots, focus, power);
+  const labels = createLabels(circleAngles(slots, lens, turn));
 
   let frame = 0;
   let lastFrameTime = 0;
@@ -156,7 +159,7 @@ export function createRingView(
 
   function draw() {
     if (!canvas.width) return;
-    drawRing(ctx, theme, { people, matches: state.matches, selected, lens, turn });
+    drawRing(ctx, theme, { people, matches: state.matches, selected, lens, turn, labels });
   }
 
   function requestDraw() {
@@ -171,8 +174,13 @@ export function createRingView(
     power = arrived ? powerGoal : power + (powerGoal - power) * (1 - Math.exp(-elapsed / GROW_MS));
     const moving = moveByItself(now, elapsed);
     lens = createLens(slots, focus, power);
+    const fading = updateLabels(
+      labels,
+      circleAngles(slots, lens, turn),
+      reducedMotion.matches ? Infinity : elapsed,
+    );
     draw();
-    if (!arrived || moving) requestDraw();
+    if (!arrived || moving || fading) requestDraw();
   }
 
   /** Everything the ring does without a pointer. Returns whether there's more to come. */

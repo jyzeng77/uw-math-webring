@@ -1,3 +1,4 @@
+import type { Label } from '../lib/labels.ts';
 import type { Lens } from '../lib/lens.ts';
 import { numberYears, TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
@@ -26,12 +27,14 @@ export interface RingFrame {
   lens: Lens;
   /** How far the whole ring is turned. */
   turn: number;
+  /** Which way each name is written, one for every circle. */
+  labels: Label[];
 }
 
 /** What the drawing needs to know about someone. */
 export interface Person {
   name: string;
-  /** Width of their name at a font size of 1. */
+  /** Width of their name at a font size of 1, in bold, so it still fits when they're picked. */
   nameWidth: number;
   /** Counts up from one graduation year to the next, to give each its own colour. */
   classIndex: number;
@@ -107,14 +110,14 @@ export function describePeople(
   const years = numberYears(ring);
   return ring.map(({ name, graduationYear }) => ({
     name,
-    nameWidth: widthOf(ctx, theme, name),
+    nameWidth: widthOf(ctx, theme, name, 700),
     classIndex: years.get(graduationYear)!,
   }));
 }
 
 /** Width of some text at a font size of 1. */
-function widthOf(ctx: CanvasRenderingContext2D, theme: Theme, text: string) {
-  ctx.font = `500 100px ${theme.font}`;
+function widthOf(ctx: CanvasRenderingContext2D, theme: Theme, text: string, weight = 500) {
+  ctx.font = `${weight} 100px ${theme.font}`;
   return ctx.measureText(text).width / 100;
 }
 
@@ -147,12 +150,15 @@ export function drawRing(ctx: CanvasRenderingContext2D, theme: Theme, frame: Rin
 /** Who has each circle: the index in `people` for every slot that's taken. */
 const ownersOf = (people: Person[]) => new Map(people.map((_, i) => [slotOf(i, people.length), i]));
 
+/** The angle each circle appears at. */
+export const circleAngles = (slots: number, lens: Lens, turn: number) =>
+  Array.from({ length: slots }, (_, slot) => lens.out((slot * TAU) / slots) + turn);
+
 function placeCircles({ people, lens, turn }: RingFrame): Spot[] {
   const slots = slotCount(people.length);
   const { ring, circle } = ringSize(slots);
-  return Array.from({ length: slots }, (_, slot) => {
+  return circleAngles(slots, lens, turn).map((angle, slot) => {
     const place = (slot * TAU) / slots;
-    const angle = lens.out(place) + turn;
     return {
       angle,
       ...pointAt(ring, angle),
@@ -260,7 +266,7 @@ function drawChain(
 function drawNames(
   ctx: CanvasRenderingContext2D,
   theme: Theme,
-  { people, matches, selected, lens }: RingFrame,
+  { people, matches, selected, lens, labels }: RingFrame,
   spots: Spot[],
 ) {
   const gap = TAU / spots.length;
@@ -287,8 +293,7 @@ function drawNames(
       (NAME_LIMIT + NAME_LIMIT_EXTRA * swell - start) / width,
     );
     const { x, y } = pointAt(start + radius - circle, angle);
-    // Names on the left half are turned around, so none are upside down.
-    const flipped = Math.sin(angle) < 0;
+    const { flipped, shown } = labels[slot];
 
     ctx.save();
     ctx.translate(x, y);
@@ -304,6 +309,7 @@ function drawNames(
       ctx.fillStyle = theme.emptyName;
       ctx.globalAlpha = searching ? 0.4 : 1;
     }
+    ctx.globalAlpha *= shown;
     ctx.fillText(text, 0, 0);
     ctx.restore();
   });

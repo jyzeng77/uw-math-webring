@@ -21,6 +21,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Goose:** decoration only. It honks when clicked, and when a search finds no one. It stands still for people who have asked their device for less motion.
 - **Magnifier:** the ring magnifies the part under the mouse, more strongly the more people there are. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle.
 - **Touch:** on a touchscreen, the ring spins like a dial. The magnifier stays at the top and picks whoever is under it. A flick keeps the ring spinning for a moment, then it settles on the closest person, and tapping someone spins the ring to them. Swiping up or down anywhere but the circles scrolls the page.
+- **Name directions:** names on the left are turned around, so none are upside down. `src/lib/labels.ts` lets a name that moves past the top or bottom keep its direction until it's well clear, then fades it out and back in the other way around.
 - **Hint:** when the ring comes into view, it moves a little by itself, unless someone has asked their device for less motion. A few words in the middle say how to use it, until someone does.
 - **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
 
