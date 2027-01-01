@@ -33,12 +33,12 @@ December 2026.
 - On wider screens, a faded, worn photo of the MC building in 1968 fills the space under the ring. The ring was made a bit smaller at the same time.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
 - The logo is a tie in a plain ring: simple, not tacky, and representative of Waterloo math. Chain logos were tried and dropped.
-- The default widget for members' websites is simple: the logo between two arrows, with no text and no box around it. It's self-contained, and simple enough that members can do what they want with it. A version with its own stylesheet was tried and dropped.
+- The default widget for members' websites is simple: the logo between two arrows, with no text and no box around it. It's self-contained, and simple enough that members can do what they want with it. It has a little styling inside its own code, never in a separate file, and the arrows aren't underlined. A version with its own stylesheet was tried and dropped.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
 - Once a request is approved, GitHub adds the person automatically.
 - Members change their details or leave the ring through a form too, and that is automated as well.
-- A member's ID is the full address of their website, such as `uwaterloo.ca/~ada`, so people who share a domain each have their own. It replaced using only the domain, an idea from the CS Webring.
+- A member's ID is the full address of their website, such as `uwaterloo.ca/~ada`, so people who share a domain each have their own. It replaced using only the domain, an idea from the CS Webring. Where members see it, it's called their website, because the two are the same.
 - Three placeholder members have pages on this site, with ring links, that ask people in math to join. They leave the list by themselves once there are at least 5 real members.
 - The join form asks for graduation term as well as year.
 - Replaced designs: a directory with three switchable styles, then a pink loop shaped by graduation year. A ring drawn as a pink tie was tried in a mockup and dropped: too unserious, and not ring-like.

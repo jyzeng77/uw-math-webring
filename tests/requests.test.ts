@@ -127,7 +127,7 @@ test('hidden characters and line breaks are cleaned out of names', () => {
 });
 
 const change = (answers: Record<string, string>) =>
-  Object.entries({ 'Member ID': 'ada.example', 'Type of request': 'Change my details', ...answers })
+  Object.entries({ 'Website you joined with': 'ada.example', 'Type of request': 'Change my details', ...answers })
     .map(([label, answer]) => `### ${label}\n\n${answer}`)
     .join('\n\n');
 const update = (data: Registry, answers: Record<string, string>) => {
@@ -142,7 +142,7 @@ test('the questions on the change form are the ones the script reads', () => {
     'utf8',
   );
   for (const label of [
-    'Member ID',
+    'Website you joined with',
     'Type of request',
     'New name',
     'New website',
@@ -159,7 +159,7 @@ test('a member can change any detail, and blanks and their id stay the same', ()
   const [ada, bob] = two.members;
   assert.deepEqual(
     update(two, {
-      'Member ID': 'Ada.example',
+      'Website you joined with': 'Ada.example',
       'New website': 'https://ada.dev',
       'New name': '_No response_',
       'New graduation term': '_No response_',
@@ -186,7 +186,7 @@ test('a member can change any detail, and blanks and their id stay the same', ()
 test('a member id can be written as a web address', () => {
   const data = join(empty, 'https://uwaterloo.ca/~ada', 'https://uwaterloo.ca/~bob');
   const id = 'https://www.uwaterloo.ca/~Bob/';
-  assert.equal(update(data, { 'Member ID': id, 'New name': 'Bob' }).members[1].name, 'Bob');
+  assert.equal(update(data, { 'Website you joined with': id, 'New name': 'Bob' }).members[1].name, 'Bob');
 });
 
 test('leaving keeps the record and ignores the other answers', () => {
@@ -204,8 +204,8 @@ test('changes that make no sense are turned down', () => {
     { 'New graduation year': '28' },
     { 'New name': 'x'.repeat(81) },
     { 'Type of request': 'Delete everyone' },
-    { 'Member ID': 'cy.example', 'New name': 'Cy' },
-    { 'Member ID': '_No response_', 'New name': 'Cy' },
+    { 'Website you joined with': 'cy.example', 'New name': 'Cy' },
+    { 'Website you joined with': '_No response_', 'New name': 'Cy' },
   ] as Record<string, string>[])
     assert.throws(() => update(two, answers), RequestError, JSON.stringify(answers));
 });
@@ -229,15 +229,15 @@ test('a waiting request is redone on a newer list without undoing other changes'
   assert.throws(() => findDifference(two, two));
 });
 
-test('the reply has the links from the README with the id filled in', () => {
+test('the reply has the links from the README with their website filled in', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const text = reply(readme, { kind: 'add', member: two.members[0] });
   assert.ok(
     text.includes('/prev/ada.example"') &&
       text.includes('/next/ada.example"') &&
-      !text.includes('your-id'),
+      !text.includes('your-website.com'),
   );
-  assert.match(text, /```html\n<nav[\s\S]*<svg[\s\S]*\n<\/nav>\n```/);
-  assert.match(reply(readme, { kind: 'update', member: two.members[0] }), /still `ada\.example`/);
+  assert.match(text, /```html\n<style>[\s\S]*<nav[\s\S]*<svg[\s\S]*\n<\/nav>\n```/);
+  assert.match(reply(readme, { kind: 'update', member: two.members[0] }), /joined with, `ada\.example`/);
   assert.match(reply(readme, { kind: 'remove', member: two.members[0] }), /You've left/);
 });

@@ -37,7 +37,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 
 - **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [handled by GitHub Actions](#add-change-or-remove-a-member).
 - **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
-- **Widget:** plain HTML in the README, with nothing to load: two arrows and the logo between them, drawn in the HTML itself. It takes on the link colour of the website it's on. The links have names for screen readers.
+- **Widget:** HTML in the README, with a little CSS inside it and nothing to load: two arrows and the logo between them, drawn in the HTML itself. It takes on the text colour of the website it's on. The links have names for screen readers.
 - **Logo:** in the widget, and in `public/favicon.svg` for browser tabs, which changes with the browser's own light or dark mode.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
@@ -70,7 +70,7 @@ There are two issue forms: one to join, and one to change details or leave. Both
 
 1. Check their request and website, then add the `approved` label. Only people with access to the repo can add labels.
 2. `.github/workflows/requests.yml` opens a pull request that makes the change in `src/data/members.json`. If an answer is missing or invalid, it comments on the request and takes the label off instead.
-3. Check the pull request and merge it. The workflow replies to them, with their ID and links if they're new, then closes the request.
+3. Check the pull request and merge it. The workflow replies to them, with their widget if they're new, then closes the request.
 
 Anyone with a GitHub account can send a request about any member. For changes and removals, the pull request says whether it came from the same account as that member's join request. If it didn't, or there's no join request to compare with, check that it's really them before merging. The join request is found through the title of the commit that added them, such as `Add ada.example (#12)`, so keep that title when merging.
 
@@ -84,7 +84,7 @@ To do any of this by hand, edit `src/data/members.json`, run `npm test`, then pu
 {"id":"ada.example","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"graduationTerm":"spring","sample":false,"active":true}
 ```
 
-- `id` is their full web address in lowercase, without `https://`, `www.` or a slash at the end, such as `uwaterloo.ca/~ada`. Their links are then `/next/uwaterloo.ca/~ada` and `/prev/uwaterloo.ca/~ada`. An address with unusual characters, or one that's already someone's ID, needs an ID chosen by hand.
+- `id` is their full web address in lowercase, without `https://`, `www.` or a slash at the end, such as `uwaterloo.ca/~ada`. Their links are then `/next/uwaterloo.ca/~ada` and `/prev/uwaterloo.ca/~ada`. The links also work with `https://`, `www.`, capitals or a slash at the end, in case someone writes it that way. Members never see the word ID: the README, forms and replies call it the website they joined with. An address with unusual characters, or one that's already someone's ID, needs an ID chosen by hand.
 - `id` is permanent, even if their website moves. Never change it or give it to someone else, because it's in the links on that person's site.
 - `website` must use HTTPS.
 - `graduationYear` and `graduationTerm` can be when they expect to finish. The term is `winter`, `spring` or `fall`.

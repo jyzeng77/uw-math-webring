@@ -69,7 +69,7 @@ jobs:
           SENDER: ${{ github.event.issue.user.login }}
         run: |
           if [ "$KIND" = add ]; then
-            note="Merging puts them on the live site, replies to them with their links and closes the request. Their ID is in the title, and it can't change once they've added their links."
+            note="Merging puts them on the live site, replies to them with their links and closes the request. Their links use the address in the title, so it can't change once they've added them."
           else
             # Anyone can send a request about anyone, so compare it with who sent the join request.
             # Its number is in the title of the commit that added them: "Add ada.example (#12)".
@@ -87,7 +87,7 @@ jobs:
             fi
             note="$note
 
-          Merging updates the live site, replies to them and closes the request. Their ID and links stay the same."
+          Merging updates the live site, replies to them and closes the request. Their links stay the same."
           fi
 
           branch="request/$ISSUE"

@@ -9,28 +9,35 @@ Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 If you study or studied math at Waterloo and have your own website, we'd love to host you.
 
 1. **Fill in our [join form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** Your answers are public, so don't write private details.
-2. **Wait for our approval.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your ID and your widget.
+2. **Wait for our approval.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your widget.
 3. **Add the widget to your website.** It's our logo between two arrows, which lead to the previous and next person. Copy it from our reply. See below for more info.
 
 ## Your Widget
 
 Your widget is how you allow visitors to your site go through the ring.
 
-It looks like this, with your ID in place of `your-id`:
+It looks like this, with the website you joined with in place of `your-website.com`:
 
    ```html
-   <nav aria-label="Waterloo Math Ring">
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-id" aria-label="Previous site">←</a>
+   <style>
+     #math-ring { display: flex; align-items: center; gap: 12px; font-size: 24px; }
+     #math-ring a { color: inherit; text-decoration: none; border: 0; }
+     #math-ring a:hover { opacity: 0.6; }
+     #math-ring svg { display: block; }
+   </style>
+   <nav id="math-ring" aria-label="Waterloo Math Ring">
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-website.com" aria-label="Previous site">←</a>
      <a href="https://uw-math-webring.jerryzeng.workers.dev/" aria-label="Waterloo Math Ring">
-       <svg width="40" viewBox="0 0 64 64" style="vertical-align: middle">
+       <svg width="40" height="40" viewBox="0 0 64 64">
          <path fill="currentColor" d="M32 1a31 31 0 1 0 0 62 31 31 0 0 0 0-62m0 5a26 26 0 1 1 0 52 26 26 0 0 1 0-52"/>
          <path fill="#ea8397" d="M27 11h10l-2 9h-6zm2 11h6l6 25-9 8-9-8z"/>
-       </svg></a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-id" aria-label="Next site">→</a>
+       </svg>
+     </a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-website.com" aria-label="Next site">→</a>
    </nav>
    ```
 
-It takes on your website's link colour, so it works on light and dark sites. For a tie in the same colour, change `#ea8397` to `currentColor`. Or style it however you like, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+It takes on your website's text colour, so it works on light and dark sites. For a tie in the same colour, change `#ea8397` to `currentColor`. Or style it however you like, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
 ## Modify, Add, or Delete Information
 
