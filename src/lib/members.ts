@@ -60,26 +60,47 @@ export interface Registry {
   members: Member[];
 }
 
-/** Returns the registry unchanged, or throws an error naming the first member with a problem. */
+const isText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
+
+function isSafeWebsite(website: string) {
+  try {
+    const { protocol, username, password } = new URL(website);
+    return protocol === 'https:' && !username && !password;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns the registry unchanged, or throws an error naming the first member with a problem.
+ * The member file can be edited by hand, so this doesn't trust its types. vite.config.ts loads
+ * it too, so a bad member file stops the build instead of breaking the live site.
+ */
 export function validateRegistry(registry: Registry): Registry {
   const ids = new Set<string>();
   for (const member of registry.members) {
-    const { id, website, graduationYear, graduationTerm } = member;
+    const { id, name, website, program, graduationYear, graduationTerm } = member;
 
     if (!isId(id) || ids.has(id)) {
       throw new Error(`Member IDs must be unique lowercase web addresses or slugs: ${id}`);
     }
     ids.add(id);
 
-    const url = new URL(website);
-    if (url.protocol !== 'https:' || url.username || url.password) {
-      throw new Error(`Member websites must use HTTPS without credentials: ${id}`);
+    if (!isText(name) || !isText(program)) {
+      throw new Error(`Members need a name and a program: ${id}`);
+    }
+    if (!isSafeWebsite(website)) {
+      throw new Error(`Member websites must be full HTTPS addresses without credentials: ${id}`);
     }
     if (!Number.isInteger(graduationYear) || graduationYear < 1950 || graduationYear > 2100) {
       throw new Error(`Graduation year must be a whole number from 1950 to 2100: ${id}`);
     }
     if (!terms.includes(graduationTerm)) {
       throw new Error(`Graduation term must be winter, spring or fall: ${id}`);
+    }
+    // Text such as "false" would count as true.
+    if (typeof member.sample !== 'boolean' || typeof member.active !== 'boolean') {
+      throw new Error(`sample and active must be true or false, without quotes: ${id}`);
     }
   }
   return registry;

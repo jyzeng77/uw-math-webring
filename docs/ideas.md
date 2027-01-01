@@ -37,5 +37,6 @@ Suggestions from Claude, kept for later. **None of these are decided.** If one g
 ## Quality
 
 - Try the page with a screen reader and on an older phone.
-- Run the tests automatically on pull requests.
+- Run the tests automatically on pull requests and on every push to `main`. For now, the build catches a bad member file, but nothing else runs the tests before a change goes live.
+- Show a short message and a link to the README when JavaScript is off or fails. For now, the page is blank.
 - Add Prettier and ESLint, so the formatting stays consistent and common mistakes are caught.

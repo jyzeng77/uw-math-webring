@@ -17,6 +17,12 @@ test('placeholders are marked, have their own ids and are reached on this site',
   assert.equal(handleNavigation(request('/next/a'), data)?.headers.get('Location'), '/x');
 });
 
+test('the member file is turned down if any part of it would break the site', () => {
+  const bad = { name: '', program: undefined, website: 'a.example', active: 'false', sample: 0 };
+  for (const [key, value] of Object.entries(bad))
+    assert.throws(() => validateRegistry({ members: [{ ...person('a'), [key]: value }] }), /: a$/);
+});
+
 test('registry rejects unsafe URLs, duplicate ids and bad years', () => {
   assert.throws(() =>
     validateRegistry({ members: [{ ...person('a'), website: 'javascript:alert(1)' }] }),

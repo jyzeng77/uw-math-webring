@@ -127,7 +127,11 @@ test('hidden characters and line breaks are cleaned out of names', () => {
 });
 
 const change = (answers: Record<string, string>) =>
-  Object.entries({ 'Website you joined with': 'ada.example', 'Type of request': 'Change my details', ...answers })
+  Object.entries({
+    'Website you joined with': 'ada.example',
+    'Type of request': 'Change my details',
+    ...answers,
+  })
     .map(([label, answer]) => `### ${label}\n\n${answer}`)
     .join('\n\n');
 const update = (data: Registry, answers: Record<string, string>) => {
@@ -186,7 +190,10 @@ test('a member can change any detail, and blanks and their id stay the same', ()
 test('a member id can be written as a web address', () => {
   const data = join(empty, 'https://uwaterloo.ca/~ada', 'https://uwaterloo.ca/~bob');
   const id = 'https://www.uwaterloo.ca/~Bob/';
-  assert.equal(update(data, { 'Website you joined with': id, 'New name': 'Bob' }).members[1].name, 'Bob');
+  assert.equal(
+    update(data, { 'Website you joined with': id, 'New name': 'Bob' }).members[1].name,
+    'Bob',
+  );
 });
 
 test('leaving keeps the record and ignores the other answers', () => {
@@ -238,6 +245,9 @@ test('the reply has the links from the README with their website filled in', () 
       !text.includes('your-site-here'),
   );
   assert.match(text, /```html\n<div [\s\S]*\/logo-light\.svg"[\s\S]*\n<\/div>\n```/);
-  assert.match(reply(readme, { kind: 'update', member: two.members[0] }), /joined with, `ada\.example`/);
+  assert.match(
+    reply(readme, { kind: 'update', member: two.members[0] }),
+    /joined with, `ada\.example`/,
+  );
   assert.match(reply(readme, { kind: 'remove', member: two.members[0] }), /You've left/);
 });

@@ -2,6 +2,8 @@
   "name": "uw-math-webring",
   "main": "dist/server/index.js",
   "compatibility_date": "2026-11-01",
+  // Members' links use this address. Without this, adding a domain under "routes" would turn it off.
+  "workers_dev": true,
   "assets": {
     "directory": "./dist/client",
     "binding": "ASSETS",

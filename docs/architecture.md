@@ -74,11 +74,11 @@ There are two issue forms: one to join, and one to change details or leave. Both
 
 Anyone with a GitHub account can send a request about any member. For changes and removals, the pull request says whether it came from the same account as that member's join request. If it didn't, or there's no join request to compare with, check that it's really them before merging. The join request is found through the title of the commit that added them, such as `Add ada.example (#12)`, so keep that title when merging.
 
-To turn someone down after approving them, close the pull request. If a request is edited after approval, take the label off and add it again to use the new answers.
+To turn someone down after approving them, close the pull request. If a request is edited after approval, or its pull request has a conflict, take the label off and add it again. That redoes the pull request from the request's current answers and the current member file.
 
 The workflow needs **Allow GitHub Actions to create and approve pull requests** turned on, under Settings > Actions > General.
 
-To do any of this by hand, edit `src/data/members.json`, run `npm test`, then push to `main`.
+To do any of this by hand, edit `src/data/members.json`, run `npm test`, then push to `main`. A mistake that would break the site, such as a missing name or a repeated ID, stops the build, so the live site stays as it was.
 
 ```json
 {"id":"ada.example","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"graduationTerm":"spring","sample":false,"active":true}
@@ -90,11 +90,13 @@ To do any of this by hand, edit `src/data/members.json`, run `npm test`, then pu
 - `graduationYear` and `graduationTerm` can be when they expect to finish. The term is `winter`, `spring` or `fall`.
 - When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break. The form does this for people who leave. Their details stay in the file, which is public. To bring someone back, set `active` to `true` by hand.
 
-The reply copies the widget from [How to join](../README.md#how-to-join). When the site moves to its real domain, update the addresses there.
+The reply copies the widget from [Your Widget](../README.md#your-widget), the first HTML code block in the README. When the site moves to its real domain, update the addresses there.
 
 ## Deploy
 
 Cloudflare Workers builds and publishes the site on every push to `main`. For now it's on a temporary `workers.dev` address. A plain static host won't work, because `/next` and `/prev` need the server.
+
+Members' links use the `workers.dev` address. `workers_dev` in `wrangler.jsonc` keeps it on when a domain is added, so those links keep working. Renaming the Worker or changing the account's `workers.dev` name would break them.
 
 ## Find your way around
 
@@ -109,15 +111,18 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/components/drawTie.ts` | The tie beside the title |
 | `src/components/Goose.tsx` | The goose on the search box |
 | `public/` | The logo and the browser tab icon |
+| `src/mc-1968.webp` | The photo of MC |
 | `src/styles.css` | All the styles, and the colours the ring uses |
 | `src/lib/loop.ts` | Who is in the ring, and both orders |
 | `src/lib/lens.ts` | The maths of the magnifier |
+| `src/lib/labels.ts` | Which way each name around the ring is written |
 | `src/lib/slots.ts` | Which circle on the ring is whose, and who is being pointed at |
-| `src/lib/members.ts`, `src/lib/search.ts` | Member checks, search |
+| `src/lib/members.ts`, `src/lib/search.ts` | IDs and member checks, search |
 | `src/data/members.json` | The members |
 | `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
 | `server/navigation.ts` | `/next` and `/prev` |
 | `server/worker.ts`, `vite.config.ts` | Connect `/next` and `/prev` to Cloudflare, and to the local site |
+| `wrangler.jsonc` | Cloudflare settings |
 | `scripts/requests.ts`, `.github/workflows/requests.yml` | Adds, updates and removes members from approved requests |
 | `.github/ISSUE_TEMPLATE/` | The forms for joining, and for changing details or leaving |
 | `tests/` | One file for each part, with shared made-up members in `helpers.ts` |

@@ -358,7 +358,7 @@ export function createRingView(
     const spot = locate(event);
     const onLink = (event.target as Element).closest('a') !== null;
     if (event.pointerType === 'mouse') {
-      if (!onLink && strengthAt(spot)) onMouseDown(event);
+      if (event.button === 0 && !onLink && strengthAt(spot)) onMouseDown(event);
       return;
     }
 
@@ -429,6 +429,8 @@ export function createRingView(
       if (sideways) grab(event);
       return;
     }
+    // A menu opening can swallow the release, so check that the button is still down.
+    if (pressed && !event.buttons) stopPressing();
     if (pressed && held && Math.abs(wrap(locate(event).angle - lastAngle)) > DRAG) held = false;
     if (!held) follow(event);
   }
@@ -468,13 +470,16 @@ export function createRingView(
     if (dragging && event.cancelable) event.preventDefault();
   }
 
-  area.addEventListener('pointerdown', onPointerDown);
-  area.addEventListener('pointermove', onPointerMove);
-  area.addEventListener('pointerup', onPointerUp);
-  area.addEventListener('pointercancel', onPointerCancel);
-  area.addEventListener('pointerleave', onPointerLeave);
-  area.addEventListener('touchstart', onTouch, { passive: false });
-  area.addEventListener('touchmove', onTouch, { passive: false });
+  /** Aborting this removes every listener, and stops a late font from drawing. */
+  const life = new AbortController();
+  const { signal } = life;
+  area.addEventListener('pointerdown', onPointerDown, { signal });
+  area.addEventListener('pointermove', onPointerMove, { signal });
+  area.addEventListener('pointerup', onPointerUp, { signal });
+  area.addEventListener('pointercancel', onPointerCancel, { signal });
+  area.addEventListener('pointerleave', onPointerLeave, { signal });
+  area.addEventListener('touchstart', onTouch, { passive: false, signal });
+  area.addEventListener('touchmove', onTouch, { passive: false, signal });
 
   refresh();
   const resizeObserver = new ResizeObserver(resize);
@@ -497,9 +502,8 @@ export function createRingView(
   demoObserver.observe(area);
 
   // A canvas doesn't redraw itself when a font arrives. If one fails, the fallback font is drawn.
-  let destroyed = false;
   const redrawWithFonts = () => {
-    if (!destroyed) refresh();
+    if (!signal.aborted) refresh();
   };
   const everyName = `${state.ring.map(({ name }) => name).join('')}…`;
   Promise.all(
@@ -526,17 +530,10 @@ export function createRingView(
       requestDraw();
     },
     destroy() {
-      destroyed = true;
+      life.abort();
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       demoObserver.disconnect();
-      area.removeEventListener('pointerdown', onPointerDown);
-      area.removeEventListener('pointermove', onPointerMove);
-      area.removeEventListener('pointerup', onPointerUp);
-      area.removeEventListener('pointercancel', onPointerCancel);
-      area.removeEventListener('pointerleave', onPointerLeave);
-      area.removeEventListener('touchstart', onTouch);
-      area.removeEventListener('touchmove', onTouch);
     },
   };
 }

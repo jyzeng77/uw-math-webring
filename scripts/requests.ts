@@ -143,7 +143,7 @@ function siteKey(website: string) {
 }
 
 /** Their full address without https:// or www, so people who share a domain have their own IDs. */
-export function chooseId({ members }: Registry, website: string) {
+function chooseId({ members }: Registry, website: string) {
   const id = toId(domainOf(website) + new URL(website).pathname);
   if (!isId(id) || members.some((member) => member.id === id)) {
     throw new RequestError(
@@ -277,7 +277,7 @@ const EXAMPLE_WEBSITE = 'your-site-here';
 
 /** The welcome reply. The links come from the README, so there is one copy to update. */
 function welcome(readme: string, id: string) {
-  // The first HTML code block, which is indented because it's inside a list.
+  // The first HTML code block. The README indents it, so take that off.
   const [, indent, block] = readme.match(/^( *)```html\n([\s\S]*?)^ *```/m) ?? [];
   if (!block?.includes(EXAMPLE_WEBSITE)) throw new Error('No links to copy in the README');
   const links = block.replace(new RegExp(`^${indent}`, 'gm'), '').replaceAll(EXAMPLE_WEBSITE, id);
