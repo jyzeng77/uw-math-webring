@@ -123,6 +123,7 @@ header p {
 /* The ring */
 
 .ring {
+  container-type: inline-size;
   position: relative;
   width: 100%;
   max-width: 440px;
@@ -145,15 +146,24 @@ header p {
   pointer-events: none;
 }
 
+/* Inside the ring, with room around it. Sizes go by the ring's width (cqw), and a long word or
+   address gets smaller to fit. --letters comes from SelectedMember.tsx. */
 .picked {
+  z-index: 1;
+  --room: 38cqw;
+  --name: 17px;
+  --site: 15px;
+  --smallest: 11px;
+
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 38%;
+  width: var(--room);
   transform: translate(-50%, -50%);
-  font-size: 15px;
+  font-size: var(--site);
   line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -162,15 +172,47 @@ header p {
 }
 
 .picked b {
-  margin-bottom: 4px;
-  font-size: 17px;
+  margin: 0 1.5cqw 4px;
+  font-size: clamp(var(--smallest), var(--room) / (var(--letters) * 0.66), var(--name));
   line-height: 1.15;
+}
+
+.picked a {
+  font-size: clamp(var(--smallest), var(--room) / (var(--letters) * 0.56), var(--site));
+  /* Holding it opens the browser's preview, which has the whole address */
+  -webkit-touch-callout: default;
+}
+
+/* The whole address, when the link only shows part of it */
+.picked .address {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: 84cqw;
+  padding: 3px 9px;
+  border: 1.5px solid var(--ink);
+  background: var(--field);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.picked a:focus-visible + .address {
+  display: block;
+}
+
+@media (hover: hover) {
+  .picked a:hover + .address {
+    display: block;
+  }
 }
 
 /* Says how to use the ring, until someone does. It fits under the first person who joined. */
 .hint {
   position: absolute;
-  top: 61%;
+  top: 64%;
   left: 50%;
   translate: -50%;
   color: var(--soft);
@@ -481,11 +523,8 @@ footer {
 
 @media (max-width: 599px) {
   .picked {
-    font-size: 14px;
-  }
-
-  .picked b {
-    font-size: 16px;
+    --name: 16px;
+    --site: 14px;
   }
 
   .join {
@@ -600,15 +639,13 @@ footer {
   }
 
   .picked {
-    font-size: 18px;
+    --name: 22px;
+    --site: 18px;
+    --smallest: 13px;
   }
 
   .hint {
     font-size: 16px;
-  }
-
-  .picked b {
-    font-size: 20px;
   }
 
   .people ol {

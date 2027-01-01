@@ -130,8 +130,8 @@ function widthOf(ctx: CanvasRenderingContext2D, theme: Theme, text: string, weig
 
 /** Radius of the ring, and of each circle on it. */
 export function ringSize(count: number) {
-  if (count < 60) return { ring: 156, circle: 27 };
-  return { ring: 160, circle: 25 };
+  if (count < 60) return { ring: 171, circle: 26 };
+  return { ring: 174, circle: 24 };
 }
 
 /** Thickness of a circle's line, and the gap left where it passes over another. */
