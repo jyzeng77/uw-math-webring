@@ -32,7 +32,7 @@ This describes the current build. Anything not listed under [Decided](./decision
   | A placeholder that has left | Whoever would be beside it |
   | An unknown ID | A 404 page linking to the webring |
 
-- **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [added by GitHub Actions](#add-or-remove-a-member).
+- **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [handled by GitHub Actions](#add-change-or-remove-a-member).
 - **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
 - **Embed:** three plain HTML links.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
@@ -56,33 +56,35 @@ Open the address it prints. The `/next` and `/prev` links work locally too.
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Checks the ring, redirects, search, member file and join requests |
+| `npm test` | Checks the ring, redirects, search, member file and member requests |
 | `npm run build` | Type-checks and builds the site and server |
 | `npm run preview` | Runs the built site, redirects included |
 
-## Add or remove a member
+## Add, change or remove a member
 
-When someone fills in the join form:
+There are two issue forms: one to join, and one to change details or leave. Both work the same way:
 
 1. Check their request and website, then add the `approved` label. Only people with access to the repo can add labels.
-2. `.github/workflows/join.yml` opens a pull request that adds them to `src/data/members.json`. If an answer is missing or invalid, it comments on the request and takes the label off instead.
-3. Check the pull request and merge it. The workflow replies with their ID and links, then closes the request.
+2. `.github/workflows/requests.yml` opens a pull request that makes the change in `src/data/members.json`. If an answer is missing or invalid, it comments on the request and takes the label off instead.
+3. Check the pull request and merge it. The workflow replies to them, with their ID and links if they're new, then closes the request.
+
+Anyone with a GitHub account can send a request about any member. For changes and removals, the pull request says whether it came from the same account as that member's join request. If it didn't, or there's no join request to compare with, check that it's really them before merging. The join request is found through the title of the commit that added them, such as `Add ada.example (#12)`, so keep that title when merging.
 
 To turn someone down after approving them, close the pull request. If a request is edited after approval, take the label off and add it again to use the new answers.
 
 The workflow needs **Allow GitHub Actions to create and approve pull requests** turned on, under Settings > Actions > General.
 
-To add someone by hand or change their details, edit `src/data/members.json`, run `npm test`, then push to `main`.
+To do any of this by hand, edit `src/data/members.json`, run `npm test`, then push to `main`.
 
 ```json
 {"id":"ada.example","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"graduationTerm":"spring","sample":false,"active":true}
 ```
 
-- `id` is their domain without `www.`, for now. If someone else already has that domain, as on a shared host, the path is added: `uwaterloo.ca-ada`.
-- `id` is permanent, even if they move to another domain. Never change it or give it to someone else, because it's in the links on that person's site.
+- `id` is their full web address in lowercase, without `https://`, `www.` or a slash at the end, such as `uwaterloo.ca/~ada`. Their links are then `/next/uwaterloo.ca/~ada` and `/prev/uwaterloo.ca/~ada`. An address with unusual characters, or one that's already someone's ID, needs an ID chosen by hand.
+- `id` is permanent, even if their website moves. Never change it or give it to someone else, because it's in the links on that person's site.
 - `website` must use HTTPS.
 - `graduationYear` and `graduationTerm` can be when they expect to finish. The term is `winter`, `spring` or `fall`.
-- When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break.
+- When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break. The form does this for people who leave. Their details stay in the file, which is public. To bring someone back, set `active` to `true` by hand.
 
 The reply copies its links from [How to join](../README.md#how-to-join). When the site moves to its real domain, update the addresses there.
 
@@ -111,7 +113,8 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/data/placeholders.ts`, `src/components/PlaceholderPage.tsx` | Placeholder members and their pages |
 | `server/navigation.ts` | `/next` and `/prev` |
 | `server/worker.ts`, `vite.config.ts` | Connect `/next` and `/prev` to Cloudflare, and to the local site |
-| `scripts/join.ts`, `.github/workflows/join.yml` | Turns approved join requests into members |
+| `scripts/requests.ts`, `.github/workflows/requests.yml` | Adds, updates and removes members from approved requests |
+| `.github/ISSUE_TEMPLATE/` | The forms for joining, and for changing details or leaving |
 | `tests/` | One file for each part, with shared made-up members in `helpers.ts` |
 | [docs/decisions.md](./decisions.md) | What's decided, what's still open |
 | [docs/ideas.md](./ideas.md) | Suggestions, not decided |

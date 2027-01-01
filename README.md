@@ -22,7 +22,7 @@ If you study or studied math at Waterloo and have your own website, we'd love to
 
 Style them however you like. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
-Need to change your details or leave the ring? [Open an issue](https://github.com/jyzeng77/uw-math-webring/issues/new/choose) and we'll sort it out.
+Need to change your details or leave the ring? Fill in the [change form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=change.yml), from the same GitHub account you joined with if you can. Your links stay the same, even if your website moves.
 
 This is a student project, not affiliated with the University of Waterloo.
 
