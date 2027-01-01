@@ -30,6 +30,7 @@ December 2026.
 - Clicking someone in the list opens their site.
 - A pink tie printed with LaTeX hangs from the top of the page beside the title, in a plain spot where nothing covers it.
 - A goose in a pink tie walks along the top of the search box.
+- On wider screens, a faded, worn photo of the MC building in 1968 fills the space under the ring. The ring was made a bit smaller at the same time.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
