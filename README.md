@@ -33,9 +33,13 @@ If your website is dark, change `light` to `dark`. For black and white instead o
 
 Need to change your details or leave the ring? Fill in the [change form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=change.yml), from the same GitHub account you joined with if you can. Your links stay the same, even if your website moves.
 
-## Miscellaneous
+## Credits & Inspiration
 
 Photo of the MC building, 1968: [University of Waterloo Archives](https://digital.library.uwaterloo.ca/uwdl-ba79d563-23bd-47d6-a4b1-871eb00f989f/math-building-exterior), Graphic Services fonds.
+
+This project was inspired by the [CS webring](https://github.com/JusGu/uwatering).
+
+## Contribute
 
 Working on the site? Start with [docs/architecture.md](docs/architecture.md).
 
