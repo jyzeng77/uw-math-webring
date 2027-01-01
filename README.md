@@ -16,19 +16,28 @@ If you study or studied math at Waterloo and have your own website, we'd love to
 
 Your widget is how you allow visitors to your site go through the ring.
 
-It looks like this, with the website you joined with in place of `your-website.com`:
+It looks like this:
 
    ```html
    <div style="display: flex; align-items: center; gap: 8px">
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-website.com" style="text-decoration: none">←</a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-site-here" style="text-decoration: none">←</a>
      <a href="https://uw-math-webring.jerryzeng.workers.dev">
        <img src="https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg" alt="Waterloo Math Ring" width="32" style="display: block">
      </a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-website.com" style="text-decoration: none">→</a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-site-here" style="text-decoration: none">→</a>
    </div>
    ```
 
-If your website is dark, change `logo-light` to `logo-dark`. There's also `logo-black` and `logo-white`. Style it however you like, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+Replace `your-site-here` with the website you joined with, such as `ada.com` or `uwaterloo.ca/~ada`. In our reply, that's already done for you.
+
+There are four versions of the logo. To switch, change `logo-light` in the code to one of the others:
+
+- [`logo-light`](https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg), in colour for light websites
+- [`logo-dark`](https://uw-math-webring.jerryzeng.workers.dev/logo-dark.svg), in colour for dark websites
+- [`logo-black`](https://uw-math-webring.jerryzeng.workers.dev/logo-black.svg)
+- [`logo-white`](https://uw-math-webring.jerryzeng.workers.dev/logo-white.svg)
+
+These are the original SVG files, so you can download one, change it and use your own copy. Style the rest however you like too, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
 ## Modify, Add, or Delete Information
 

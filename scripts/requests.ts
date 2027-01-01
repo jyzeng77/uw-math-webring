@@ -273,7 +273,7 @@ The links on your website stay the same. They use the address you joined with, \
 }
 
 /** Stands for the member's own website in the README. */
-const EXAMPLE_WEBSITE = 'your-website.com';
+const EXAMPLE_WEBSITE = 'your-site-here';
 
 /** The welcome reply. The links come from the README, so there is one copy to update. */
 function welcome(readme: string, id: string) {
@@ -289,7 +289,7 @@ Add this to your website. The links will start working in a few minutes, once th
 \`\`\`html
 ${links}\`\`\`
 
-If your website is dark, change \`logo-light\` to \`logo-dark\`. There's also \`logo-black\` and \`logo-white\`. Style it however you like, as long as the links stay the same.
+If your website is dark, change \`logo-light\` to \`logo-dark\`. There's also \`logo-black\` and \`logo-white\`. Style it however you like, as long as the links stay the same. [The README](https://github.com/jyzeng77/uw-math-webring#your-widget) has the logo files, if you want to change them.
 `;
 }
 
