@@ -281,12 +281,12 @@ function welcome(readme: string, id: string) {
 
   return `You're in the Waterloo Math Ring! Your ID is \`${id}\`.
 
-Add these links to your website. They'll start working in a few minutes, once the site has updated.
+Add this to your website. The links will start working in a few minutes, once the site has updated.
 
 \`\`\`html
 ${links}\`\`\`
 
-Style them however you like.
+If your website is dark, change \`light\` to \`dark\`. Or leave out the first line and style the links however you like.
 `;
 }
 

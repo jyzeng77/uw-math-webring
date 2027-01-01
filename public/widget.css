@@ -1,0 +1,78 @@
+/* The widget on members' websites: the logo between two arrows, with no text showing.
+   This file's address is on their sites, so don't move or rename it. What's here changes every widget.
+   The links have words in them for screen readers, and in case this file doesn't load. */
+
+.math-ring {
+  --arrow: #3a2024;
+  --logo: url('logo-light.svg');
+  display: inline-flex;
+}
+
+.math-ring.dark {
+  --arrow: #fbf1dc;
+  --logo: url('logo-dark.svg');
+}
+
+/* Sets everything a member's own link styles might, hovered or not */
+.math-ring > a,
+.math-ring > a:hover {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 52px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.math-ring > a:nth-child(2) {
+  width: 60px;
+}
+
+.math-ring > a:focus-visible {
+  outline: 2px solid var(--arrow);
+  outline-offset: 2px;
+}
+
+.math-ring > a::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 14px;
+  background: var(--arrow);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'%3E%3Cpath d='M19 7H2M8 1 2 7l6 6' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.math-ring > a:nth-child(3)::before {
+  transform: scaleX(-1);
+}
+
+.math-ring > a:nth-child(2)::before {
+  width: 48px;
+  height: 48px;
+  background: var(--logo) center / contain no-repeat;
+  mask: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .math-ring > a::before {
+    transition: translate 0.15s;
+  }
+
+  .math-ring > a:first-child:hover::before {
+    translate: -3px;
+  }
+
+  .math-ring > a:last-child:hover::before {
+    translate: 3px;
+  }
+}

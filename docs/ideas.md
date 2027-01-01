@@ -11,7 +11,7 @@ Suggestions from Claude, kept for later. **None of these are decided.** If one g
 ## The look
 
 - **Notation with a job:** only use a symbol if it does something.
-- **A favicon and link preview image**, perhaps drawn from the ring.
+- **A link preview image**, perhaps drawn from the ring.
 
 ## Joining and members
 

@@ -36,7 +36,8 @@ This describes the current build. Anything not listed under [Decided](./decision
 
 - **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [handled by GitHub Actions](#add-change-or-remove-a-member).
 - **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
-- **Embed:** three plain HTML links.
+- **Widget:** three HTML links and a stylesheet, `public/widget.css`, which shows them as the logo between two arrows. It has a light and a dark version, picked with a class. The links have words in them for screen readers, and in case the stylesheet doesn't load. Its address is on members' websites, so it can't move, and changing the file changes everyone's widget.
+- **Logo:** `public/logo-light.svg` and `public/logo-dark.svg`, for light and dark backgrounds. Browser tabs show only the tie, from `public/favicon.svg`.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
 - **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. Either order can be reversed. The circle beside each name has the same colour as on the ring. Very long names continue on another line. Long addresses are cut off, and pointing at the row shows the whole address. On phones, addresses go under the names and are shown in full.
@@ -88,7 +89,7 @@ To do any of this by hand, edit `src/data/members.json`, run `npm test`, then pu
 - `graduationYear` and `graduationTerm` can be when they expect to finish. The term is `winter`, `spring` or `fall`.
 - When someone leaves or their site is down, set `active` to `false`. **Don't delete them**, or the links still on their site will break. The form does this for people who leave. Their details stay in the file, which is public. To bring someone back, set `active` to `true` by hand.
 
-The reply copies its links from [How to join](../README.md#how-to-join). When the site moves to its real domain, update the addresses there.
+The reply copies the widget from [How to join](../README.md#how-to-join). When the site moves to its real domain, update the addresses there.
 
 ## Deploy
 
@@ -106,6 +107,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The ring: its place on the page, its movement and clicks, and its drawing |
 | `src/components/drawTie.ts` | The tie beside the title |
 | `src/components/Goose.tsx` | The goose on the search box |
+| `public/` | The widget's stylesheet, the logo and the browser tab icon |
 | `src/styles.css` | All the styles, and the colours the ring uses |
 | `src/lib/loop.ts` | Who is in the ring, and both orders |
 | `src/lib/lens.ts` | The maths of the magnifier |

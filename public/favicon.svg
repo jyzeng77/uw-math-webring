@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><clipPath id="blade"><path d="M26 18h12l10 31-16 14-16-14Z"/></clipPath></defs>
+  <path d="M21 1h22l-5 13H26ZM26 18h12l10 31-16 14-16-14Z" fill="#ef94a3"/>
+  <path clip-path="url(#blade)" d="M10 42 54 23M10 58 54 39" stroke="#8a2540" stroke-width="6"/>
+</svg>
