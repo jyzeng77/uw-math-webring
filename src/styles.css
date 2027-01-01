@@ -566,8 +566,7 @@ footer {
 }
 
 .placeholder nav {
-  display: flex;
-  margin: 44px 0 0 -12px; /* lines up the widget's arrow with the text */
+  margin-top: 44px;
 }
 
 /* Small desktop windows, where the columns have to be closer together */

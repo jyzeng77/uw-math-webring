@@ -286,7 +286,7 @@ Add this to your website. The links will start working in a few minutes, once th
 \`\`\`html
 ${links}\`\`\`
 
-If your website is dark, change \`light\` to \`dark\`. For black and white instead of colour, add \`mono\` after it, like \`math-ring dark mono\`. Or leave out the first line and style the links however you like.
+It takes on your website's link colour. For a tie in the same colour, change \`#ea8397\` to \`currentColor\`. Or style it however you like, as long as the links stay the same.
 `;
 }
 

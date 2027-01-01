@@ -237,7 +237,7 @@ test('the reply has the links from the README with the id filled in', () => {
       text.includes('/next/ada.example"') &&
       !text.includes('your-id'),
   );
-  assert.match(text, /```html\n<link [^\n]*\/widget\.css">\n<nav[\s\S]*\n<\/nav>\n```/);
+  assert.match(text, /```html\n<nav[\s\S]*<svg[\s\S]*\n<\/nav>\n```/);
   assert.match(reply(readme, { kind: 'update', member: two.members[0] }), /still `ada\.example`/);
   assert.match(reply(readme, { kind: 'remove', member: two.members[0] }), /You've left/);
 });
