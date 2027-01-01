@@ -501,7 +501,7 @@ export function createRingView(
   const redrawWithFonts = () => {
     if (!destroyed) refresh();
   };
-  const everyName = state.ring.map(({ name }) => name).join('');
+  const everyName = `${state.ring.map(({ name }) => name).join('')}…`;
   Promise.all(
     [500, 700].map((weight) =>
       document.fonts.load(

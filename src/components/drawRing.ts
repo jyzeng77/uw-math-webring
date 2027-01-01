@@ -33,6 +33,7 @@ export interface RingFrame {
 
 /** What the drawing needs to know about someone. */
 export interface Person {
+  /** Their name as shown around the ring. */
   name: string;
   /** Width of their name at a font size of 1, in bold, so it still fits when they're picked. */
   nameWidth: number;
@@ -78,6 +79,8 @@ const INVITATIONS = [
 ];
 /** Largest size when not magnified. With only a few people there's room for more, which helps on phones. */
 const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
+/** Letters in the longest name that's shown whole around the ring. */
+const LONGEST_NAME = 25;
 /** How far names can reach from the centre, and how far when magnified. Any farther would go off the side of a phone. */
 const NAME_LIMIT = 330;
 const MAGNIFIED_NAME_LIMIT = 348;
@@ -115,12 +118,19 @@ export function describePeople(
   ring: Member[],
 ): Person[] {
   const years = numberYears(ring);
-  return ring.map(({ name, graduationYear }) => ({
-    name,
-    nameWidth: widthOf(ctx, theme, name, 700),
-    classIndex: years.get(graduationYear)!,
-  }));
+  return ring.map(({ name: fullName, graduationYear }) => {
+    const name = shorten(fullName);
+    return {
+      name,
+      nameWidth: widthOf(ctx, theme, name, 700),
+      classIndex: years.get(graduationYear)!,
+    };
+  });
 }
+
+/** Cuts off very long names, which would be too small to read. The middle of the ring and the list have all of it. */
+const shorten = (name: string) =>
+  name.length > LONGEST_NAME ? `${name.slice(0, LONGEST_NAME - 1).trimEnd()}…` : name;
 
 /** Width of some text at a font size of 1. */
 function widthOf(ctx: CanvasRenderingContext2D, theme: Theme, text: string, weight = 500) {
