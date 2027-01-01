@@ -565,9 +565,20 @@ footer {
   margin-top: 24px;
 }
 
+/* The widget, styled as in the README */
 .placeholder nav {
   display: flex;
-  margin: 44px 0 0 -12px; /* lines up the widget's arrow with the text */
+  align-items: center;
+  gap: 8px;
+  margin-top: 44px;
+}
+
+.placeholder nav a {
+  text-decoration: none;
+}
+
+.placeholder nav img {
+  display: block;
 }
 
 /* Small desktop windows, where the columns have to be closer together */

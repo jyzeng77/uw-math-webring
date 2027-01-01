@@ -9,25 +9,35 @@ Find us [here](https://uw-math-webring.jerryzeng.workers.dev).
 If you study or studied math at Waterloo and have your own website, we'd love to host you.
 
 1. **Fill in our [join form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** Your answers are public, so don't write private details.
-2. **Wait for our approval.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your ID and your widget.
+2. **Wait for our approval.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your widget.
 3. **Add the widget to your website.** It's our logo between two arrows, which lead to the previous and next person. Copy it from our reply. See below for more info.
 
 ## Your Widget
 
 Your widget is how you allow visitors to your site go through the ring.
 
-It looks like this, with your ID in place of `your-id`:
+It looks like this:
 
    ```html
-   <link rel="stylesheet" href="https://uw-math-webring.jerryzeng.workers.dev/widget.css">
-   <nav class="math-ring light" aria-label="Waterloo Math Ring">
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-id" aria-label="Previous site">←</a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/">Waterloo Math Ring</a>
-     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-id" aria-label="Next site">→</a>
-   </nav>
+   <div style="display: flex; align-items: center; gap: 8px">
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/prev/your-site-here" style="text-decoration: none">←</a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev">
+       <img src="https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg" alt="Waterloo Math Ring" width="32" style="display: block">
+     </a>
+     <a href="https://uw-math-webring.jerryzeng.workers.dev/next/your-site-here" style="text-decoration: none">→</a>
+   </div>
    ```
 
-If your website is dark, change `light` to `dark`. For black and white instead of colour, add `mono` after it, like `math-ring dark mono`. Or leave out the first line and style the links however you like. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+Replace `your-site-here` with the website you joined with, such as `ada.com` or `uwaterloo.ca/~ada`. In our reply, that's already done for you.
+
+There are four versions of the logo. To switch, change `logo-light` in the code to one of the others:
+
+- [`logo-light`](https://uw-math-webring.jerryzeng.workers.dev/logo-light.svg), in colour for light websites
+- [`logo-dark`](https://uw-math-webring.jerryzeng.workers.dev/logo-dark.svg), in colour for dark websites
+- [`logo-black`](https://uw-math-webring.jerryzeng.workers.dev/logo-black.svg)
+- [`logo-white`](https://uw-math-webring.jerryzeng.workers.dev/logo-white.svg)
+
+These are the original SVG files, so you can download one, change it and use your own copy. Style the rest however you like too, as long as the links stay the same. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
 ## Modify, Add, or Delete Information
 

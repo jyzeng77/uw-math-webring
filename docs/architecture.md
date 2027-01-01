@@ -37,8 +37,8 @@ This describes the current build. Anything not listed under [Decided](./decision
 
 - **Joining:** the site links to [How to join](../README.md#how-to-join) in the README, which covers the issue form and the links to add. Approved requests are [handled by GitHub Actions](#add-change-or-remove-a-member).
 - **Placeholders:** Placeholder X, Y and Z (`x`, `y` and `z`) are in `src/data/placeholders.ts`, not the member file, so the join automation never touches them. Their pages are `/x`, `/y` and `/z`. `inRing` in `src/lib/loop.ts` leaves them out once there are 5 active real members, and brings them back if the number drops below 5. Their pages and links keep working either way.
-- **Widget:** three HTML links and a stylesheet, `public/widget.css`, which shows them as the logo between two arrows. It has light and dark versions, each in colour or black and white, picked with classes. The links have words in them for screen readers, and in case the stylesheet doesn't load. Its address is on members' websites, so it can't move, and changing the file changes everyone's widget.
-- **Logo:** in `public/`. `logo-light.svg` and `logo-dark.svg` are in colour, for light and dark backgrounds, and `logo-black.svg` and `logo-white.svg` are the same in black and white. The browser tab icon, `public/favicon.svg`, is the same drawing and changes with the browser's own light or dark mode.
+- **Widget:** a few lines of HTML in the README, with short inline styles: two arrows, and the logo as an image from our site. Members with a dark website use a different logo file.
+- **Logo:** in `public/`. `logo-light.svg` and `logo-dark.svg` are in colour, for light and dark backgrounds, and `logo-black.svg` and `logo-white.svg` are the same in black and white. Members' websites load these, so they can't move, and changing one changes it everywhere. The browser tab icon, `favicon.svg`, is the same drawing and changes with the browser's own light or dark mode.
 - **Members:** a JSON file, sent to every visitor's browser. Changes go live when they're pushed to `main`.
 - **Graduation term:** stored for each member but not used yet. The ring, sorting and search only look at the year.
 - **List:** each row links to that person's site. It's in the order people joined, and can be sorted by graduation year, which also groups it by year. Either order can be reversed. The circle beside each name has the same colour as on the ring. Very long names continue on another line. Long addresses are cut off, and pointing at the row shows the whole address. On phones, addresses go under the names and are shown in full.
@@ -70,7 +70,7 @@ There are two issue forms: one to join, and one to change details or leave. Both
 
 1. Check their request and website, then add the `approved` label. Only people with access to the repo can add labels.
 2. `.github/workflows/requests.yml` opens a pull request that makes the change in `src/data/members.json`. If an answer is missing or invalid, it comments on the request and takes the label off instead.
-3. Check the pull request and merge it. The workflow replies to them, with their ID and links if they're new, then closes the request.
+3. Check the pull request and merge it. The workflow replies to them, with their widget if they're new, then closes the request.
 
 Anyone with a GitHub account can send a request about any member. For changes and removals, the pull request says whether it came from the same account as that member's join request. If it didn't, or there's no join request to compare with, check that it's really them before merging. The join request is found through the title of the commit that added them, such as `Add ada.example (#12)`, so keep that title when merging.
 
@@ -84,7 +84,7 @@ To do any of this by hand, edit `src/data/members.json`, run `npm test`, then pu
 {"id":"ada.example","name":"Ada Example","website":"https://ada.example","program":"Pure Math","graduationYear":2028,"graduationTerm":"spring","sample":false,"active":true}
 ```
 
-- `id` is their full web address in lowercase, without `https://`, `www.` or a slash at the end, such as `uwaterloo.ca/~ada`. Their links are then `/next/uwaterloo.ca/~ada` and `/prev/uwaterloo.ca/~ada`. An address with unusual characters, or one that's already someone's ID, needs an ID chosen by hand.
+- `id` is their full web address in lowercase, without `https://`, `www.` or a slash at the end, such as `uwaterloo.ca/~ada`. Their links are then `/next/uwaterloo.ca/~ada` and `/prev/uwaterloo.ca/~ada`. The links also work with `https://`, `www.`, capitals or a slash at the end, in case someone writes it that way. Members never see the word ID: the README, forms and replies call it the website they joined with. An address with unusual characters, or one that's already someone's ID, needs an ID chosen by hand.
 - `id` is permanent, even if their website moves. Never change it or give it to someone else, because it's in the links on that person's site.
 - `website` must use HTTPS.
 - `graduationYear` and `graduationTerm` can be when they expect to finish. The term is `winter`, `spring` or `fall`.
@@ -108,7 +108,7 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 | `src/components/Ring.tsx`, `ringView.ts`, `drawRing.ts` | The ring: its place on the page, its movement and clicks, and its drawing |
 | `src/components/drawTie.ts` | The tie beside the title |
 | `src/components/Goose.tsx` | The goose on the search box |
-| `public/` | The widget's stylesheet, the logo and the browser tab icon |
+| `public/` | The logo and the browser tab icon |
 | `src/styles.css` | All the styles, and the colours the ring uses |
 | `src/lib/loop.ts` | Who is in the ring, and both orders |
 | `src/lib/lens.ts` | The maths of the magnifier |

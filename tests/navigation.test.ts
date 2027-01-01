@@ -118,6 +118,17 @@ test('people who share a domain have their own links', () => {
   assert.equal(next('uwaterloo.ca'), 'https://p1.example/');
   for (const path of ['uwaterloo.ca/~ada', 'uwaterloo.ca/~ada/', 'uwaterloo.ca/%7EAda'])
     assert.equal(next(path), 'https://p2.example/', path);
+  // Members fill in their own address, so it works however they write it.
+  for (const path of [
+    'https://uwaterloo.ca/~ada',
+    'https:/uwaterloo.ca/~ada',
+    'http://www.uwaterloo.ca/~ada/',
+    'www.UWaterloo.ca/~Ada',
+    'https%3A%2F%2Fuwaterloo.ca%2F~ada',
+  ])
+    assert.equal(next(path), 'https://p2.example/', path);
+  for (const path of ['https://', 'www.', 'https://evil.example'])
+    assert.equal(next(path), null, path);
   assert.equal(next('uwaterloo.ca/~bob'), 'https://p0.example/');
   assert.equal(next('uwaterloo.ca/~cy'), null);
 });
