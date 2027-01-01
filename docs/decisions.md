@@ -44,7 +44,7 @@ December 2026.
 
 ## Still open
 
-- **Logo colours.** In colour for now. Black and white is the other option.
+- **Widget colours.** Members may get to choose colour or black and white to suit their site. Colour is the default for now.
 - **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the ring, sorting and search.
 - **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**

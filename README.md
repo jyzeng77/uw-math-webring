@@ -21,7 +21,7 @@ If you study or studied math at Waterloo and have your own website, we'd love to
    </nav>
    ```
 
-If your website is dark, change `light` to `dark`. Or leave out the first line and style the links however you like. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
+If your website is dark, change `light` to `dark`. For black and white instead of colour, add `mono` after it, like `math-ring dark mono`. Or leave out the first line and style the links however you like. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
 Need to change your details or leave the ring? Fill in the [change form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=change.yml), from the same GitHub account you joined with if you can. Your links stay the same, even if your website moves.
 

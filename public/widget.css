@@ -13,6 +13,17 @@
   --logo: url('logo-dark.svg');
 }
 
+/* Black on light websites, and white on dark ones */
+.math-ring.mono {
+  --arrow: #111;
+  --logo: url('logo-black.svg');
+}
+
+.math-ring.dark.mono {
+  --arrow: #fff;
+  --logo: url('logo-white.svg');
+}
+
 /* Sets everything a member's own link styles might, hovered or not */
 .math-ring > a,
 .math-ring > a:hover {
