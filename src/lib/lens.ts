@@ -11,8 +11,10 @@ import { TAU } from './loop.ts';
 export interface Lens {
   out(angle: number): number;
   back(angle: number): number;
-  /** How magnified a person is, from 0 (not at all) to 1 (at the centre). */
+  /** How much a person stands out, from 0 (not at all) to 1 (at the centre). */
   swell(angle: number): number;
+  /** How close someone is to being the one at the centre: 1 there, and 0 one person away. */
+  centred(angle: number): number;
   /** How many times more room a person gets than without the lens. */
   zoom(angle: number): number;
 }
@@ -24,6 +26,8 @@ const LEAST_ZOOM = 1.5;
 /** The lens moves people this far to either side. Beyond it, nothing changes. */
 const EDGE = 1.6;
 const STEPS = 400;
+/** How much the closest people stand out, compared with whoever is at the centre, who sticks out a little more. */
+const BESIDE = 0.78;
 
 /** The same angle, between -π and π. */
 export const wrap = (angle: number) => angle - TAU * Math.round(angle / TAU);
@@ -85,10 +89,19 @@ export function createLens(count: number, focus: number, power: number): Lens {
   }
 
   const near = (angle: number) => bump(Math.abs(wrap(angle - focus)));
+  function centred(angle: number) {
+    const distance = Math.abs(wrap(angle - focus));
+    return distance < TAU / count ? (1 + Math.cos((distance * count) / 2)) / 2 : 0;
+  }
+  function swell(angle: number) {
+    const distance = Math.abs(wrap(angle - focus));
+    return power * (BESIDE * bump(distance) ** 1.5 + (1 - BESIDE) * centred(angle));
+  }
   return {
     out,
     back,
-    swell: (angle) => power * near(angle),
+    swell,
+    centred,
     zoom: (angle) => 1 + (peak - 1) * near(angle),
   };
 }
