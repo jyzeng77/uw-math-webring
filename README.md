@@ -26,4 +26,6 @@ Need to change your details or leave the ring? Fill in the [change form](https:/
 
 This is a student project, not affiliated with the University of Waterloo.
 
+Photo of the MC building, 1968: [University of Waterloo Archives](https://digital.library.uwaterloo.ca/uwdl-ba79d563-23bd-47d6-a4b1-871eb00f989f/math-building-exterior), Graphic Services fonds.
+
 Working on the site? Start with [docs/architecture.md](docs/architecture.md).
