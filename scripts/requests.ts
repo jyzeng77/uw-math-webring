@@ -27,6 +27,8 @@ export type Application = Omit<Member, 'id' | 'sample' | 'active'>;
 /** What a member wants different about their record. Leaving the ring only sets `active` to false. */
 export type Changes = Partial<Application & Pick<Member, 'active'>>;
 
+/** The question that only the change form asks. */
+const JOINED_WITH = 'Website you joined with';
 const MAX_ANSWER_LENGTH = 80;
 const MAX_WEBSITE_LENGTH = 200;
 /** A public domain name, so not an IP address or a name like "localhost". */
@@ -49,10 +51,8 @@ export function readApplication(body: string): Application {
 /** Checks the answers in a request to change details or leave. The labels must match .github/ISSUE_TEMPLATE/change.yml. */
 export function readChangeRequest(body: string): { id: string; changes: Changes } {
   const answers = readAnswers(body);
-  // An ID looks like a web address, so people may write it as one.
-  const id = toId(
-    readText(answers, 'Member ID', MAX_WEBSITE_LENGTH).replace(/^https:\/\/(www\.)?/i, ''),
-  );
+  // The website they joined with is their ID.
+  const id = toId(readText(answers, JOINED_WITH, MAX_WEBSITE_LENGTH));
   const type = readText(answers, 'Type of request');
   if (type === 'Leave the ring') return { id, changes: { active: false } };
   if (type !== 'Change my details') {
@@ -147,7 +147,7 @@ export function chooseId({ members }: Registry, website: string) {
   const id = toId(domainOf(website) + new URL(website).pathname);
   if (!isId(id) || members.some((member) => member.id === id)) {
     throw new RequestError(
-      "This website's address can't be used as an ID, or someone else has it as theirs. A maintainer needs to choose the ID by hand.",
+      "This website's address can't be used in your links, or someone else's links already use it. A maintainer needs to sort it out by hand.",
     );
   }
   return id;
@@ -187,7 +187,7 @@ export function updateMember(registry: Registry, id: string, changes: Changes): 
   const member = registry.members.find((member) => member.id === id);
   if (!member) {
     throw new RequestError(
-      'No member has this ID. It is the part after /next/ or /prev/ in the links on your website.',
+      'No member joined with this website. It is the address after /next/ or /prev/ in the links on your website.',
     );
   }
   if (changes.active === false && !member.active) {
@@ -268,25 +268,28 @@ You can take the links off your website whenever you like. Until then, they'll s
   }
   return `Your details are updated. They'll be on the site in a few minutes.
 
-Your ID is still \`${id}\`, so the links on your website stay the same.
+The links on your website stay the same. They use the address you joined with, \`${id}\`.
 `;
 }
+
+/** Stands for the member's own website in the README. */
+const EXAMPLE_WEBSITE = 'your-site-here';
 
 /** The welcome reply. The links come from the README, so there is one copy to update. */
 function welcome(readme: string, id: string) {
   // The first HTML code block, which is indented because it's inside a list.
   const [, indent, block] = readme.match(/^( *)```html\n([\s\S]*?)^ *```/m) ?? [];
-  if (!block?.includes('your-id')) throw new Error('No links to copy in the README');
-  const links = block.replace(new RegExp(`^${indent}`, 'gm'), '').replaceAll('your-id', id);
+  if (!block?.includes(EXAMPLE_WEBSITE)) throw new Error('No links to copy in the README');
+  const links = block.replace(new RegExp(`^${indent}`, 'gm'), '').replaceAll(EXAMPLE_WEBSITE, id);
 
-  return `You're in the Waterloo Math Ring! Your ID is \`${id}\`.
+  return `You're in the Waterloo Math Ring!
 
 Add this to your website. The links will start working in a few minutes, once the site has updated.
 
 \`\`\`html
 ${links}\`\`\`
 
-If your website is dark, change \`light\` to \`dark\`. For black and white instead of colour, add \`mono\` after it, like \`math-ring dark mono\`. Or leave out the first line and style the links however you like.
+If your website is dark, change \`logo-light\` to \`logo-dark\`. There's also \`logo-black\` and \`logo-white\`. Style it however you like, as long as the links stay the same. [The README](https://github.com/jyzeng77/uw-math-webring#your-widget) has the logo files, if you want to change them.
 `;
 }
 
@@ -324,8 +327,7 @@ function apply() {
   const body: string = issue.body ?? '';
   try {
     const difference = save((registry) => {
-      // Only the change form asks for an ID.
-      if (!readAnswers(body).has('Member ID')) return addMember(registry, readApplication(body));
+      if (!readAnswers(body).has(JOINED_WITH)) return addMember(registry, readApplication(body));
       const { id, changes } = readChangeRequest(body);
       return updateMember(registry, id, changes);
     });

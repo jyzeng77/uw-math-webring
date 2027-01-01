@@ -11,9 +11,9 @@ body:
   - type: input
     id: member
     attributes:
-      label: Member ID
-      description: The part after `/next/` or `/prev/` in the links on your website. It stays the same even if your website moves.
-      placeholder: ada.example
+      label: Website you joined with
+      description: The address after `/next/` or `/prev/` in the links on your website. If your website has moved, this is still the old address.
+      placeholder: your-website.com
     validations:
       required: true
   - type: dropdown

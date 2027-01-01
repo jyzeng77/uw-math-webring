@@ -34,9 +34,20 @@ export function siteName({ website, program }: Member) {
 /** Starts with a domain or slug, then any path. Nothing that would need escaping in a link. */
 const ID = /^[a-z0-9][a-z0-9.-]*(\/[a-z0-9._~%@+-]+)*$/;
 
-/** Ids ignore capitals and a slash at the end. Some sites write "~" and "@" as codes in links, which count as the same. */
+/** How some sites write these characters in links. */
+const CODES: Record<string, string> = { '%7e': '~', '%40': '@', '%3a': ':', '%2f': '/' };
+
+/**
+ * The id for a web address, however someone writes it in their links. Ignores capitals, "https://",
+ * "www." and a slash at the end.
+ */
 export function toId(address: string) {
-  return address.toLowerCase().replaceAll('%7e', '~').replaceAll('%40', '@').replace(/\/+$/, '');
+  return address
+    .toLowerCase()
+    .replace(/%(7e|40|3a|2f)/g, (code) => CODES[code])
+    .replace(/^https?:\/+/, '')
+    .replace(/^www\./, '')
+    .replace(/\/+$/, '');
 }
 
 /** Whether something can be an id, and so be part of a ring link. */
