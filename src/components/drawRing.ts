@@ -81,6 +81,13 @@ const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
 /** How far names can reach from the centre, and how far when magnified. Any farther would go off the side of a phone. */
 const NAME_LIMIT = 330;
 const MAGNIFIED_NAME_LIMIT = 348;
+/**
+ * How much long names are brought towards the usual length, so the curve looks smooth: 0 not at all,
+ * 1 fully. Half comes from their size and half from their letters' width, neither below the limit.
+ * Short names don't grow, or they'd stand out more than whoever is picked.
+ */
+const EVENNESS = 0.8;
+const MOST_EVENING = 0.84;
 const FADED = 0.12;
 /** Thickness of an empty circle's line, compared with a person's. */
 const EMPTY_LINE = 0.5;
@@ -285,6 +292,9 @@ function drawNames(
     largestName += Math.min(LARGEST_NAME, fits) * lens.centred(slot * gap);
   });
 
+  const widths = people.map(({ nameWidth }) => nameWidth).sort((a, b) => a - b);
+  const usualWidth = widths[Math.floor(widths.length / 2)];
+
   ctx.textBaseline = 'middle';
   spots.forEach(({ angle, radius }, slot) => {
     const owner = owners.get(slot);
@@ -296,10 +306,14 @@ function drawNames(
     const swell = lens.swell(place);
     const resting = Math.min(person ? largestRestingName(people.length) : EMPTY_NAME, room * 0.8);
     const largest = person ? Math.max(largestName, resting) : LARGEST_EMPTY_NAME;
+    // Whoever is closest to the centre keeps their own proportions.
+    const evening =
+      Math.max(MOST_EVENING, Math.min(1, usualWidth / width) ** (EVENNESS / 2)) **
+      (1 - Math.min(1, 2 * lens.centred(place)));
     const size = Math.min(
-      resting + (largest - resting) * swell,
+      (resting + (largest - resting) * swell) * evening,
       room * lens.zoom(place) * (0.8 + 0.3 * swell),
-      (NAME_LIMIT + (MAGNIFIED_NAME_LIMIT - NAME_LIMIT) * swell - start) / width,
+      (NAME_LIMIT + (MAGNIFIED_NAME_LIMIT - NAME_LIMIT) * swell - start) / (width * evening),
     );
     const { x, y } = pointAt(start + radius - circle, angle);
     const { flipped, shown } = labels[slot];
@@ -307,6 +321,7 @@ function drawNames(
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle - Math.PI / 2 + (flipped ? Math.PI : 0));
+    ctx.scale(evening, 1);
     ctx.textAlign = flipped ? 'right' : 'left';
     if (person) {
       const picked = owner === selected;
