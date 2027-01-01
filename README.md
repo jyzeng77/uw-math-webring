@@ -39,6 +39,10 @@ Photo of the MC building, 1968: [University of Waterloo Archives](https://digita
 
 This project was inspired by the [CS webring](https://github.com/JusGu/uwatering).
 
+## License
+
+The code is under the [MIT License](LICENSE). That doesn't cover members' names and details. The fonts are under the [SIL Open Font License](https://openfontlicense.org), and the photo of the MC building is in the public domain.
+
 ## Contribute
 
 Working on the site? Start with [docs/architecture.md](docs/architecture.md).

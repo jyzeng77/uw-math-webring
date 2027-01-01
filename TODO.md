@@ -22,7 +22,7 @@ Open questions are in [docs/decisions.md](docs/decisions.md).
 Docs we could write:
 
 - [ ] `MAINTAINING.md`, for whoever runs the webring
-- [ ] `LICENSE`
+- [x] `LICENSE`
 - [ ] A privacy note
 
 ## Later
