@@ -45,7 +45,7 @@ export default function SiteLink({ href, address }: { href: string; address: str
 
   function release() {
     clearTimeout(timer.current);
-    if (!held.current) return;
+    if (!held.current) return setShown(false);
     timer.current = window.setTimeout(() => {
       held.current = false;
       setShown(false);

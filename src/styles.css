@@ -188,7 +188,6 @@ header p {
   -webkit-touch-callout: none;
 }
 
-/* The whole address, when the link only shows part of it */
 /* A whole address, for a link that's cut off */
 .address {
   position: absolute;
@@ -449,7 +448,7 @@ header p {
 }
 
 /* Member list. The columns are shared by every row: circle, name, year, website.
-   Names and addresses are always shown in full, and continue on another line if they have to. */
+   Very long names continue on another line. */
 
 .people ol {
   display: grid;
@@ -517,6 +516,16 @@ header p {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* Takes up no space, but makes the website column wide enough for everyone */
+.people .widest {
+  height: 0;
+  visibility: hidden;
+}
+
+.people .widest .site {
+  grid-column: 4;
 }
 
 .people .address {
@@ -631,6 +640,10 @@ footer {
 
   .people li a {
     padding: 10px 0;
+  }
+
+  .people .widest {
+    display: none;
   }
 
   .people .site {

@@ -26,6 +26,9 @@ export default function MemberList({ members, matches, selected, query, onQueryC
   const shown = (sortedByYear ? byYear(members) : members).filter(matches);
   if (reversed) shown.reverse();
   const years = numberYears(members);
+  const longestSite = members
+    .map(siteName)
+    .reduce((longest, site) => (site.length > longest.length ? site : longest), '');
 
   function expand(row: HTMLElement, id: string) {
     const site = row.querySelector('.site')!;
@@ -114,6 +117,10 @@ export default function MemberList({ members, matches, selected, query, onQueryC
             </li>
           );
         })}
+        {/* Keeps the columns in place while a search hides some of the rows */}
+        <li className="widest" aria-hidden="true">
+          <span className="site">{longestSite}</span>
+        </li>
       </ol>
       <p role="status">{shown.length === 0 && 'Nobody by that name. Yet.'}</p>
     </>
