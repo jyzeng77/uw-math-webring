@@ -504,7 +504,6 @@ header p {
 .site {
   color: var(--soft);
   font-size: 14px;
-  text-align: right;
 }
 
 /* Cut off to one line beside the names, so that long ones leave the names enough room */
@@ -638,7 +637,6 @@ footer {
     grid-row: 2;
     grid-column: 2 / -1;
     font-size: 14px;
-    text-align: left;
   }
 }
 
