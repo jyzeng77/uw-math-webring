@@ -153,7 +153,7 @@ header p {
   --room: 38cqw;
   --name: 17px;
   --site: 15px;
-  --smallest: 11px;
+  --smallest: 10.5px;
 
   position: absolute;
   top: 50%;
@@ -179,6 +179,7 @@ header p {
 
 .picked a {
   font-size: clamp(var(--smallest), var(--room) / (var(--letters) * 0.56), var(--site));
+  white-space: nowrap;
   /* Holding it opens the browser's preview, which has the whole address */
   -webkit-touch-callout: default;
 }
