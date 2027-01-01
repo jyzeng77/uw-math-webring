@@ -22,7 +22,7 @@ This describes the current build. Anything not listed under [Decided](./decision
 - **Magnifier:** the ring magnifies the part under the mouse, more strongly the more people there are. The names beside the picked one taper off in a smooth curve, and the picked one is slightly larger than the curve. It looks the same with a mouse and by touch. It works on the circles and names, and fades out on either side. Moving slowly goes name by name, and moving quickly travels around the ring. Clicking holds someone, so the mouse can reach their link in the middle.
 - **Touch:** on a touchscreen, a finger on the circles moves the magnifier around the ring with it, and the closest person is picked. After a flick, the magnifier keeps going for a moment, then settles on someone. Tapping someone moves it to them. Swiping up or down anywhere but the circles scrolls the page.
 - **Name directions:** names on the left are turned around, so none are upside down. `src/lib/labels.ts` lets a name that moves past the top or bottom keep its direction until it's well clear, then fades it out and back in the other way around.
-- **Hint:** when the ring comes into view, it moves a little by itself, unless someone has asked their device for less motion. A few words in the middle say how to use it, until someone does.
+- **Hint:** when the ring comes into view, the magnifier moves around it a little and back, picking people on the way, unless someone has asked their device for less motion. A few words in the middle say how to use it, until someone does.
 - **Redirects:** `/next/:id` and `/prev/:id` send a temporary, uncached redirect to a website in the member file.
 
   | Request from | Result |

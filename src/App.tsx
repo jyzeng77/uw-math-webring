@@ -43,9 +43,9 @@ function RingPage() {
   const matches = useMemo(() => matcher(query), [query]);
   const ringMatches = useMemo(() => ring.map(matches), [matches]);
 
-  function pick(index: number) {
+  function pick(index: number, byItself: boolean) {
     setSelected(index);
-    setUsed(true);
+    if (!byItself) setUsed(true);
   }
 
   /** Searching also moves the ring to the first person found. */

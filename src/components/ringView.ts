@@ -1,6 +1,6 @@
 import { createLabels, updateLabels } from '../lib/labels.ts';
 import { createLens, wrap, type Lens } from '../lib/lens.ts';
-import { TAU } from '../lib/loop.ts';
+import { mod, TAU } from '../lib/loop.ts';
 import type { Member } from '../lib/members.ts';
 import { angleOf, personAt, slotCount } from '../lib/slots.ts';
 import {
@@ -23,7 +23,8 @@ export interface RingState {
   matches: boolean[];
   /** Index in `ring` of whoever is picked. */
   selected: number;
-  onPick(index: number): void;
+  /** `byItself` is true while the ring shows that it can be used, and nobody has touched it. */
+  onPick(index: number, byItself: boolean): void;
 }
 
 export interface RingView {
@@ -69,7 +70,7 @@ const FLICK_MS = 80;
 const GLIDE_MS = 45;
 /** Time the magnifier takes to settle on someone. Larger is slower. */
 const SETTLE_MS = 80;
-/** The short movement that shows the ring can be used: how long it takes, and how far it goes in radians. */
+/** The short movement that shows the ring can be used: how long it takes, and how far it goes at least, in radians. */
 const DEMO_MS = 1800;
 const DEMO_REACH = 0.7;
 /** Pixels a finger can wander and still count as a tap. */
@@ -139,8 +140,8 @@ export function createRingView(
   let coast = 0;
   /** Where on the ring the magnifier is settling. */
   let settling: number | null = null;
-  /** When the demonstration started, and the angle it goes back to. */
-  let demo: { start: number; home: number } | null = null;
+  /** When the demonstration started, the angle it goes back to, and how far it goes. */
+  let demo: { start: number; home: number; reach: number } | null = null;
 
   /** The mouse is near the ring, so the magnifier is following it. */
   let following = false;
@@ -197,7 +198,9 @@ export function createRingView(
     if (demo) {
       demo.start ||= now;
       const time = Math.min(1, (now - demo.start) / DEMO_MS);
-      focus = wrap(demo.home + DEMO_REACH * Math.sin(TAU * time) * (1 - time));
+      // Out and back, picking people on the way, just like a pointer moving around the ring.
+      focus = wrap(demo.home + demo.reach * Math.sin(Math.PI * time) ** 2);
+      pick(personAt(focus, count, hasMouse ? undefined : Infinity), true);
       if (time < 1) return true;
       demo = null;
       if (hasMouse) powerGoal = 0;
@@ -285,10 +288,10 @@ export function createRingView(
     return Math.abs(distance - ring) * unit < circle * unit + FINGER_ROOM;
   }
 
-  function pick(index: number | null) {
+  function pick(index: number | null, byItself = false) {
     if (index === null || index === selected) return;
     selected = index;
-    state.onPick(index);
+    state.onPick(index, byItself);
   }
 
   /** Lets the ring settle. Whoever was picked stays picked, so the link in the middle can be reached. */
@@ -483,7 +486,9 @@ export function createRingView(
       if (!entry.isIntersecting) return;
       demoObserver.disconnect();
       if (reducedMotion.matches || following || dragging || coast || settling !== null) return;
-      demo = { start: 0, home: focus };
+      // Far enough to reach someone else, even with only a few people.
+      const next = count > 1 ? mod(angleOf((selected + 1) % count, count) - focus, TAU) : 0;
+      demo = { start: 0, home: focus, reach: Math.max(DEMO_REACH, next) };
       powerGoal = 1;
       requestDraw();
     },
