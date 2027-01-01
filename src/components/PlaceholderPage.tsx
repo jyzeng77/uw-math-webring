@@ -2,7 +2,7 @@ import type { Placeholder } from '../data/placeholders.ts';
 import { SITE_NAME } from '../site.ts';
 import JoinLink from './JoinLink.tsx';
 
-/** A placeholder member's own page, with the same three links every member adds to their site. */
+/** A placeholder member's own page, with the same widget every member adds to their site. */
 export default function PlaceholderPage({ id, name, opening }: Placeholder) {
   return (
     <main className="placeholder">
@@ -13,9 +13,15 @@ export default function PlaceholderPage({ id, name, opening }: Placeholder) {
         your own website here instead.
       </p>
       <JoinLink>Join the ring</JoinLink>
-      <nav aria-label={SITE_NAME}>
-        <a href={`/prev/${id}`}>previous</a>, <a href="/">math ring</a>,{' '}
-        <a href={`/next/${id}`}>next</a>
+      <link rel="stylesheet" href="/widget.css" precedence="default" />
+      <nav className="math-ring light" aria-label={SITE_NAME}>
+        <a href={`/prev/${id}`} aria-label="Previous site">
+          ←
+        </a>
+        <a href="/">{SITE_NAME}</a>
+        <a href={`/next/${id}`} aria-label="Next site">
+          →
+        </a>
       </nav>
     </main>
   );

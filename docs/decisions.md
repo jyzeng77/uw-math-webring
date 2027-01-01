@@ -32,6 +32,9 @@ December 2026.
 - A goose in a pink tie walks along the top of the search box.
 - On wider screens, a faded, worn photo of the MC building in 1968 fills the space under the ring. The ring was made a bit smaller at the same time.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
+- The logo is a tie in a plain ring: simple, not tacky, and representative of Waterloo math, in a light and a dark version. Chain logos were tried and dropped.
+- The default widget for members' websites is simple: the logo between two arrows, with no text and no box around it, in light and dark.
+- Members choose between colour and black and white for their widget, to suit their site. Colour is the default.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
 - Once a request is approved, GitHub adds the person automatically.
