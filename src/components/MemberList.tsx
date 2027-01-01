@@ -21,9 +21,16 @@ const CIRCLES = ['var(--wine)', 'var(--pink)', 'var(--mustard)'];
 export default function MemberList({ members, matches, selected, query, onQueryChange }: Props) {
   const [sortedByYear, setSortedByYear] = useState(false);
   const [reversed, setReversed] = useState(false);
+  /** Whose whole address shows in a box, because their row cuts it off. */
+  const [expanded, setExpanded] = useState<string>();
   const shown = (sortedByYear ? byYear(members) : members).filter(matches);
   if (reversed) shown.reverse();
   const years = numberYears(members);
+
+  function expand(row: HTMLElement, id: string) {
+    const site = row.querySelector('.site')!;
+    if (site.scrollWidth > site.clientWidth) setExpanded(id);
+  }
 
   return (
     <>
@@ -77,7 +84,20 @@ export default function MemberList({ members, matches, selected, query, onQueryC
           const startsYear = sortedByYear && year !== shown[i - 1]?.graduationYear;
           return (
             <li key={member.id} className={startsYear ? 'starts-year' : undefined}>
-              <a href={member.website} aria-current={member === selected}>
+              <a
+                href={member.website}
+                aria-current={member === selected}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') expand(event.currentTarget, member.id);
+                }}
+                onPointerLeave={() => setExpanded(undefined)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(':focus-visible')) {
+                    expand(event.currentTarget, member.id);
+                  }
+                }}
+                onBlur={() => setExpanded(undefined)}
+              >
                 <span
                   className="circle"
                   style={{ borderColor: CIRCLES[years.get(year)! % CIRCLES.length] }}
@@ -85,6 +105,11 @@ export default function MemberList({ members, matches, selected, query, onQueryC
                 <span className="name">{member.name}</span>
                 <span className="year">{(startsYear || !sortedByYear) && year}</span>
                 <span className="site">{siteName(member)}</span>
+                {expanded === member.id && (
+                  <span className="address" aria-hidden="true">
+                    {siteName(member)}
+                  </span>
+                )}
               </a>
             </li>
           );

@@ -189,19 +189,24 @@ header p {
 }
 
 /* The whole address, when the link only shows part of it */
-.picked .address {
-  display: none;
+/* A whole address, for a link that's cut off */
+.address {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  translate: -50%;
   width: max-content;
-  max-width: 84cqw;
   padding: 3px 9px;
   border: 1.5px solid var(--ink);
   background: var(--field);
   font-size: 14px;
+  overflow-wrap: anywhere;
   pointer-events: none;
+}
+
+.picked .address {
+  display: none;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: -50%;
+  max-width: 84cqw;
 }
 
 .picked .address.shown,
@@ -448,7 +453,7 @@ header p {
 
 .people ol {
   display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto fit-content(50%);
+  grid-template-columns: 14px minmax(0, 1fr) auto fit-content(36%);
   column-gap: 14px;
   margin-top: 14px;
   font-size: 16px;
@@ -464,6 +469,7 @@ header p {
 }
 
 .people li a {
+  position: relative;
   min-height: 34px;
   padding: 4px 0;
   line-height: 1.35;
@@ -499,6 +505,26 @@ header p {
   color: var(--soft);
   font-size: 14px;
   text-align: right;
+}
+
+/* Cut off to one line beside the names, so that long ones leave the names enough room */
+@media (min-width: 600px) {
+  .people .year {
+    padding-left: 12px;
+  }
+
+  .people .site {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.people .address {
+  z-index: 1;
+  top: calc(100% - 2px);
+  right: 0;
+  max-width: 100%;
 }
 
 .people li a:hover .name,
