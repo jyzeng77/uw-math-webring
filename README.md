@@ -6,11 +6,11 @@ Find us [here](https://uw-math-webring.jerryzeng59.workers.dev).
 
 ## How to join
 
-You need to study or have studied math at Waterloo, and have your own website that starts with `https://`.
+If you study or studied math at Waterloo and have your own website, we'd love to have you.
 
-1. **Open a [join request](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** You'll need a GitHub account. Fill in your name, website, program, and graduation year and term. The request is public, so leave out anything private.
-2. **Wait for a reply on your issue.** Once you've been added, we'll reply with your ID, which is usually your domain, and your links.
-3. **Add these links to your website**, with your ID in place of both `your-id`s. The reply has them filled in already:
+1. **Fill in the [join form](https://github.com/jyzeng77/uw-math-webring/issues/new?template=join.yml).** You'll need a GitHub account and a site that starts with `https://`. Your answers are public, so leave out anything private.
+2. **Wait for our reply.** We look at every request ourselves. If something needs fixing, we'll tell you on your request. Once you're in, we'll reply with your ID and your links.
+3. **Add your links to your website.** Copy them from our reply. They look like this, with your ID in place of `your-id`:
 
    ```html
    <nav aria-label="Waterloo Math Ring">
@@ -20,9 +20,9 @@ You need to study or have studied math at Waterloo, and have your own website th
    </nav>
    ```
 
-Style the links however you like. They keep working as people join and leave. The site is on a temporary address for now, so you may need to update them once when it moves.
+Style them however you like. They'll keep working as people join and leave, but our web address is temporary, so you may need to update them once when we move.
 
-To change your details or leave the ring, [open an issue](https://github.com/jyzeng77/uw-math-webring/issues/new/choose).
+Need to change your details or leave the ring? [Open an issue](https://github.com/jyzeng77/uw-math-webring/issues/new/choose) and we'll sort it out.
 
 This is a student project, not affiliated with the University of Waterloo.
 
