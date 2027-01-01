@@ -22,8 +22,8 @@ December 2026.
 - The ring is a picture, in order of graduation year. People who share a year are in the order they joined.
 - Previous and next go by the order people joined, and are only on members' websites, not on ours.
 - The list is in the order people joined, and visitors can sort it by graduation year instead, or reverse either order. Both show graduation years. It has no column headers.
-- The part of the ring under the mouse is magnified, like the macOS Dock. It's centred on the mouse, has no delay, and only reacts when the mouse is near the ring.
-- On a touchscreen, the magnified part moves around the ring with the finger, without having to tap first. Only the picked name sticks out, and the sides ease in. A ring that spun like a dial under a fixed spot was tried and dropped.
+- The part of the ring under the mouse is magnified, like the macOS Dock, with the picked name slightly larger so it sticks out a little. This looks the same on phones and desktop. It's centred on the mouse, has no delay, and only reacts when the mouse is near the ring.
+- On a touchscreen, the magnified part moves around the ring with the finger, without having to tap first. A ring that spun like a dial under a fixed spot was tried and dropped.
 - The ring hints that people can interact with it, on both phones and desktop.
 - Fonts load before the page shows, so the text never visibly changes font.
 - Clicking someone in the list opens their site.

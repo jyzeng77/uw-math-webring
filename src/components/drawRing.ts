@@ -29,8 +29,6 @@ export interface RingFrame {
   turn: number;
   /** Which way each name is written, one for every circle. */
   labels: Label[];
-  /** Whether only the picked name sticks out when magnified, or the ones beside it do too. */
-  peaked: boolean;
 }
 
 /** What the drawing needs to know about someone. */
@@ -66,7 +64,6 @@ interface Spot {
 }
 
 const LARGEST_NAME = 22;
-const LARGEST_PEAKED_NAME = 27;
 const EMPTY_NAME = 13;
 const LARGEST_EMPTY_NAME = 18;
 /** Written beside the empty circles, in turn. */
@@ -81,13 +78,9 @@ const INVITATIONS = [
 ];
 /** Largest size when not magnified. With only a few people there's room for more, which helps on phones. */
 const largestRestingName = (count: number) => (count < 20 ? 17 : 14);
-/** How far names can reach from the centre, and how much farther when magnified. */
+/** How far names can reach from the centre, and how far when magnified. Any farther would go off the side of a phone. */
 const NAME_LIMIT = 330;
-const MAGNIFIED_NAME_LIMIT = 364;
-/** Peaked names are for touch, and any longer would go off the side of a phone. */
-const PEAKED_NAME_LIMIT = 348;
-/** Names longer than this, in letters' heights, are drawn smaller when it's crowded, so the sides of the peak are smooth. */
-const LONG_NAME = 14;
+const MAGNIFIED_NAME_LIMIT = 348;
 const FADED = 0.12;
 /** Thickness of an empty circle's line, compared with a person's. */
 const EMPTY_LINE = 0.5;
@@ -273,7 +266,7 @@ function drawChain(
 function drawNames(
   ctx: CanvasRenderingContext2D,
   theme: Theme,
-  { people, matches, selected, lens, labels, peaked }: RingFrame,
+  { people, matches, selected, lens, labels }: RingFrame,
   spots: Spot[],
 ) {
   const gap = TAU / spots.length;
@@ -283,8 +276,14 @@ function drawNames(
   const owners = ownersOf(people);
   const searching = matches.includes(false);
 
-  const largestName = peaked ? LARGEST_PEAKED_NAME : LARGEST_NAME;
-  const largestLimit = peaked ? PEAKED_NAME_LIMIT : MAGNIFIED_NAME_LIMIT;
+  // Size of the name at the centre of the magnifier. Everyone else's goes by it, so none are
+  // larger, even beside a long name that has to be smaller to fit.
+  let largestName = 0;
+  spots.forEach((_, slot) => {
+    const person = people[owners.get(slot) ?? -1];
+    const fits = person ? (MAGNIFIED_NAME_LIMIT - start) / person.nameWidth : LARGEST_NAME;
+    largestName += Math.min(LARGEST_NAME, fits) * lens.centred(slot * gap);
+  });
 
   ctx.textBaseline = 'middle';
   spots.forEach(({ angle, radius }, slot) => {
@@ -296,12 +295,11 @@ function drawNames(
     const place = slot * gap;
     const swell = lens.swell(place);
     const resting = Math.min(person ? largestRestingName(people.length) : EMPTY_NAME, room * 0.8);
-    const restingLimit = peaked ? Math.min(NAME_LIMIT, start + resting * LONG_NAME) : NAME_LIMIT;
-    const largest = person ? largestName : LARGEST_EMPTY_NAME;
+    const largest = person ? Math.max(largestName, resting) : LARGEST_EMPTY_NAME;
     const size = Math.min(
       resting + (largest - resting) * swell,
-      room * lens.zoom(place) * (peaked ? 0.8 + 0.45 * swell : 0.93),
-      (restingLimit + (largestLimit - restingLimit) * swell - start) / width,
+      room * lens.zoom(place) * (0.8 + 0.3 * swell),
+      (NAME_LIMIT + (MAGNIFIED_NAME_LIMIT - NAME_LIMIT) * swell - start) / width,
     );
     const { x, y } = pointAt(start + radius - circle, angle);
     const { flipped, shown } = labels[slot];

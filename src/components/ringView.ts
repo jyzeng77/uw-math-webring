@@ -127,7 +127,7 @@ export function createRingView(
   /** How strong the magnifier is and will be, from 0 to 1. Without a mouse there's no pointing, so it stays on. */
   let powerGoal = hasMouse ? 0 : 1;
   let power = powerGoal;
-  let lens: Lens = createLens(slots, focus, power, !hasMouse);
+  let lens: Lens = createLens(slots, focus, power);
   const labels = createLabels(circleAngles(slots, lens, turn));
 
   let frame = 0;
@@ -168,7 +168,6 @@ export function createRingView(
       lens,
       turn,
       labels,
-      peaked: !hasMouse,
     });
   }
 
@@ -183,7 +182,7 @@ export function createRingView(
     const arrived = reducedMotion.matches || Math.abs(powerGoal - power) < 0.01;
     power = arrived ? powerGoal : power + (powerGoal - power) * (1 - Math.exp(-elapsed / GROW_MS));
     const moving = moveByItself(now, elapsed);
-    lens = createLens(slots, focus, power, !hasMouse);
+    lens = createLens(slots, focus, power);
     const fading = updateLabels(
       labels,
       circleAngles(slots, lens, turn),
@@ -310,7 +309,7 @@ export function createRingView(
     if (jump || !following) {
       // Coming back somewhere else, the magnifier grows there instead of sliding over.
       if (!following && Math.abs(wrap(spot.angle - turn - focus)) > 0.2 && !jump) {
-        lens = createLens(slots, focus, (power = 0), !hasMouse);
+        lens = createLens(slots, focus, (power = 0));
       }
       focus = lens.back(spot.angle - turn);
       speed = 0;
