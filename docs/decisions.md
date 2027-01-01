@@ -31,7 +31,7 @@ December 2026.
 - A pink tie printed with LaTeX hangs from the top of the page beside the title, in a plain spot where nothing covers it.
 - A goose in a pink tie walks along the top of the search box.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
-- The logo is the ring's circles with a long tie hanging in front, in a light and a dark version.
+- The logo is a tie in a plain ring: simple, not tacky, and representative of Waterloo math, in a light and a dark version. Chain logos were tried and dropped.
 - The default widget for members' websites is simple: the logo between two arrows, with no text and no box around it, in light and dark.
 - More complex widgets are left out of the first version.
 - Join requests come through a GitHub issue form. The README explains how, and the site links to it.
@@ -44,6 +44,7 @@ December 2026.
 
 ## Still open
 
+- **Logo colours.** In colour for now. Black and white is the other option.
 - **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the ring, sorting and search.
 - **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**

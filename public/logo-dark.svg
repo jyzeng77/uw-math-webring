@@ -1,31 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs>
-<mask id="m0" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="47.20" cy="14.80" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="52.77" cy="24.44" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m2" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="52.77" cy="35.56" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m3" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="47.20" cy="45.20" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m4" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="37.56" cy="50.77" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m5" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="26.44" cy="50.77" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m6" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="16.80" cy="45.20" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m7" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="11.23" cy="35.56" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m8" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="11.23" cy="24.44" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m9" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="16.80" cy="14.80" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m10" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="26.44" cy="9.23" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-<mask id="m11" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="37.56" cy="9.23" r="8.2" fill="none" stroke="#000" stroke-width="4.4"/><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" stroke="#000" stroke-width="3.8" stroke-linejoin="round"/></mask>
-</defs>
-<circle mask="url(#m0)" cx="37.56" cy="9.23" r="8.2" fill="none" stroke="#d4506e" stroke-width="2.5"/>
-<circle mask="url(#m1)" cx="47.20" cy="14.80" r="8.2" fill="none" stroke="#d4506e" stroke-width="2.5"/>
-<circle mask="url(#m2)" cx="52.77" cy="24.44" r="8.2" fill="none" stroke="#d4506e" stroke-width="2.5"/>
-<circle mask="url(#m3)" cx="52.77" cy="35.56" r="8.2" fill="none" stroke="#d4506e" stroke-width="2.5"/>
-<circle mask="url(#m4)" cx="47.20" cy="45.20" r="8.2" fill="none" stroke="#f5b3bd" stroke-width="2.5"/>
-<circle mask="url(#m5)" cx="37.56" cy="50.77" r="8.2" fill="none" stroke="#f5b3bd" stroke-width="2.5"/>
-<circle mask="url(#m6)" cx="26.44" cy="50.77" r="8.2" fill="none" stroke="#f5b3bd" stroke-width="2.5"/>
-<circle mask="url(#m7)" cx="16.80" cy="45.20" r="8.2" fill="none" stroke="#f5b3bd" stroke-width="2.5"/>
-<circle mask="url(#m8)" cx="11.23" cy="35.56" r="8.2" fill="none" stroke="#e6b04a" stroke-width="2.5"/>
-<circle mask="url(#m9)" cx="11.23" cy="24.44" r="8.2" fill="none" stroke="#e6b04a" stroke-width="2.5"/>
-<circle mask="url(#m10)" cx="16.80" cy="14.80" r="8.2" fill="none" stroke="#e6b04a" stroke-width="2.5"/>
-<circle mask="url(#m11)" cx="26.44" cy="9.23" r="8.2" fill="none" stroke="#e6b04a" stroke-width="2.5"/>
-<defs><clipPath id="t"><path d="M28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z"/></clipPath>
-</defs><path d="M26.84 1.00L37.16 1.00L35.37 14.33L28.63 14.33ZM28.63 17.43L35.37 17.43L40.53 50.60L32.00 63.00L23.47 50.60Z" fill="#f5b3bd"/>
-<path clip-path="url(#t)" d="M20.10 39.44L43.90 23.32M20.10 51.22L43.90 35.10M20.10 63.00L43.90 46.88" stroke="#d4506e" stroke-width="4.34"/>
+  <circle cx="32" cy="32" r="28.5" fill="none" stroke="#fbf1dc" stroke-width="5"/>
+  <path d="M26.7 11h10.6l-2.3 8.7h-6ZM28.9 21.7h6.2L40.8 46.5 32 54.5 23.2 46.5Z" fill="#f5a3b0"/>
 </svg>
