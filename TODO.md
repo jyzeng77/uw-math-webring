@@ -26,7 +26,8 @@ Docs we could write:
 
 ## Later
 
-- [ ] Choose a permanent domain
-- [ ] Move to the permanent domain, check `/next` and `/prev` there and on the current address, and update the addresses in the README
+- [x] Choose a permanent domain
+- [ ] Get the CNAME record for `math.uwatering.com` added
+- [ ] Move to `math.uwatering.com`: check `/next` and `/prev` there and on the current address, and update the addresses in the README
 - [ ] Use graduation terms on the site, not just years
 - [ ] Anything under "Possible later" in decisions, or picked from [docs/ideas.md](docs/ideas.md)

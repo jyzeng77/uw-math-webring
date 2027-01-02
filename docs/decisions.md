@@ -31,6 +31,7 @@ December 2026.
 - A pink tie printed with LaTeX hangs at a slant from the top of the page beside the title, in a plain spot where nothing covers it.
 - A goose in a pink tie walks along the top of the search box.
 - On wider screens, a faded, worn photo of the MC building in 1968 fills the space under the ring. The ring was made a bit smaller at the same time.
+- The permanent address is `math.uwatering.com`.
 - The font is CMU Concrete, on warm colours. Euler, Old Standard and Jost were tried and dropped.
 - The logo is a tie in a plain ring: simple, not tacky, and representative of Waterloo math. Chain logos were tried and dropped.
 - The default widget for members' websites is simple: the logo between two arrows, with no text and no box around it. The code members paste is short, like the CS Webring's, and simple enough that they can do what they want with it. Any styling is inside it, never in a separate CSS file, and the arrows aren't underlined. Versions with a stylesheet, and with the logo drawn in the code, were tried and dropped.
@@ -46,7 +47,6 @@ December 2026.
 ## Still open
 
 - **Graduation terms.** Waterloo has three terms, and a student may graduate in any of them. The form and member file have the term, but the site only uses the year. Using terms would affect where people sit on the ring, sorting and search.
-- **Domain.** Everyone's links will point to it. The site is on a temporary `workers.dev` address for testing.
 - **Checking that someone owns their site.**
 - **Checking that someone is a Waterloo math student or alum.** Program and graduation year are self-reported.
 

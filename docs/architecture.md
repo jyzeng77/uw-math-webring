@@ -98,6 +98,13 @@ Cloudflare Workers builds and publishes the site on every push to `main`. For no
 
 Members' links use the `workers.dev` address. `workers_dev` in `wrangler.jsonc` keeps it on when a domain is added, so those links keep working. Renaming the Worker or changing the account's `workers.dev` name would break them.
 
+`math.uwatering.com` is being set up as the permanent address. `uwatering.com` belongs to someone else, and a Worker can only use a domain in its own Cloudflare account, so the address goes through a small Cloudflare Pages project, also called `uw-math-webring`:
+
+- Its only code is `pages/_worker.js`, which passes every request to the Worker through a service binding named `SITE`. It has no copy of the site, so a push to `main` updates both addresses.
+- It isn't connected to GitHub. If `pages/_worker.js` ever changes, it has to be uploaded to the Pages project by hand.
+- The domain is added under the project's **Custom domains**. The owner of `uwatering.com` points a CNAME record for `math` at `uw-math-webring.pages.dev`.
+- Every request to this address counts towards the Workers free plan's 100,000 a day, images and scripts included. On the `workers.dev` address only `/next` and `/prev` do.
+
 ## Find your way around
 
 | Where | What |
@@ -123,6 +130,7 @@ Members' links use the `workers.dev` address. `workers_dev` in `wrangler.jsonc` 
 | `server/navigation.ts` | `/next` and `/prev` |
 | `server/worker.ts`, `vite.config.ts` | Connect `/next` and `/prev` to Cloudflare, and to the local site |
 | `wrangler.jsonc` | Cloudflare settings |
+| `pages/_worker.js` | Passes `math.uwatering.com` to the Worker |
 | `scripts/requests.ts`, `.github/workflows/requests.yml` | Adds, updates and removes members from approved requests |
 | `.github/ISSUE_TEMPLATE/` | The forms for joining, and for changing details or leaving |
 | `tests/` | One file for each part, with shared made-up members in `helpers.ts` |
